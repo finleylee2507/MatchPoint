@@ -8,6 +8,9 @@ function ParticipantsModal({ show, handleClose, data, allUsers }) {
     return "";
   }
   const { maxCap, participants, owner } = data;
+  const isEventFull = participants && participants.length === maxCap;
+  const hasAvailableSpots = participants && participants.length < maxCap;
+  const hasNoParticipants = participants && participants.length === 0;
 
   return (
     <Modal
@@ -23,8 +26,7 @@ function ParticipantsModal({ show, handleClose, data, allUsers }) {
         <Modal.Title>Event Participants</Modal.Title>
       </Modal.Header>
       <Modal.Body>
-        <span>Participants: </span>{" "}
-        {participants && participants.length == maxCap && <span>Event is full!</span>}
+        <span>Participants: </span> {isEventFull && <span>Event is full!</span>}
         <Table className="modal-participant-list">
           <tbody>
             {participants &&
@@ -40,8 +42,7 @@ function ParticipantsModal({ show, handleClose, data, allUsers }) {
                   </td>
                 </tr>
               ))}
-            {participants &&
-              participants.length < maxCap &&
+            {hasAvailableSpots &&
               [...Array(maxCap - participants.length)].map((_, i) => (
                 <tr className="participant-list-items" key={i}>
                   <td>
@@ -52,7 +53,7 @@ function ParticipantsModal({ show, handleClose, data, allUsers }) {
                   </td>
                 </tr>
               ))}
-            {participants && participants.length == 0 && (
+            {hasNoParticipants && (
               <tr>
                 <td>No participants yet!</td>
               </tr>

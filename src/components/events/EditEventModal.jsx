@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { Button, Form, Modal, Spinner } from "react-bootstrap";
-import { parseDateTimeString } from "../../utilities/dateTime";
+import { parseDateTimeString } from "../../utils/dateTime";
 import {
   CST_OFFSET_MS,
   MAX_CAPACITY,
@@ -15,7 +15,7 @@ const EditEventModal = ({
   handleSubmit,
   user,
   data,
-  checkConflict,
+  findScheduleConflict,
   createConfirmationModal,
   allEvents,
 }) => {
@@ -43,7 +43,9 @@ const EditEventModal = ({
 
   const initializeForm = () => {
     if (data) {
-      let { month, day, year, hours, minutes, seconds } = parseDateTimeString(data.dateTimeString);
+      const { month, day, year, hours, minutes, seconds } = parseDateTimeString(
+        data.dateTimeString,
+      );
 
       setFormData((prevFormData) => ({
         ...prevFormData,
@@ -76,7 +78,7 @@ const EditEventModal = ({
   );
 
   //0->not submitted, 1-> submitting
-  let [submissionStatus, setSubmissionStatus] = useState(0);
+  const [submissionStatus, setSubmissionStatus] = useState(0);
   const [validated, setValidated] = useState(false);
 
   const handleChange = (event) => {
@@ -115,34 +117,27 @@ const EditEventModal = ({
     };
 
     //check if the to-be-created event conflicts with any current events
-    let [isConflict, conflictingEventName] = checkConflict(newEvent);
-    let shouldCreate = true;
+    const [isConflict, conflictingEventName] = findScheduleConflict(newEvent);
 
     if (isConflict) {
-      shouldCreate = await createConfirmationModal({
+      const shouldCreate = await createConfirmationModal({
         isShow: true,
-        conflictingEventName: conflictingEventName,
+        conflictingEventName,
         actionItem: "create",
       });
+      if (!shouldCreate) {
+        setSubmissionStatus(0);
+        return;
+      }
     }
 
-    if (shouldCreate) {
-      //call parent's function to submit event to database
-      try {
-        const submissionResult = await handleSubmit(newEvent, formData.imageFile);
-        setSubmissionStatus(0);
-
-        clearStates();
-
-        //close modal
-        handleClose();
-      } catch (error) {
-        setSubmissionStatus(0);
-      }
-    } else {
-      //the user selects "no"
+    try {
+      await handleSubmit(newEvent, formData.imageFile);
+      setSubmissionStatus(0);
       clearStates();
       handleClose();
+    } catch (error) {
+      setSubmissionStatus(0);
     }
   };
   return (

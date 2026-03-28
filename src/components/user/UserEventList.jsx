@@ -1,8 +1,9 @@
-import React, { useState } from "react";
+import React from "react";
 import { Container, create } from "react-modal-promise";
 
 import { useAuth, useData } from "../../contexts/AppContext";
 import { useEventActions } from "../../hooks/useEventActions";
+import { useModalState } from "../../hooks/useModalState";
 import UserEventCard from "./UserEventCard";
 import ParticipantsModal from "../events/ParticipantsModal";
 import DeleteEventModal from "../events/DeleteEventModal";
@@ -14,35 +15,29 @@ const UserEventList = ({ renderEvents }) => {
   const { user } = useAuth();
   const { events: eventData, users: allUsers } = useData();
 
-  const { checkConflict, handleLeaveEvent, handleDeleteEvent, handleEditEvent } = useEventActions({
-    user,
-    allUsers,
-    eventData,
-  });
+  const { findScheduleConflict, handleLeaveEvent, handleDeleteEvent, handleEditEvent } =
+    useEventActions({
+      user,
+      allUsers,
+      eventData,
+    });
 
-  const [showParticipantsModal, setShowParticipantsModal] = useState(false);
-  const [eventToShowParticipants, setEventToShowParticipants] = useState(null);
-  const [showDeleteEventModal, setShowDeleteEventModal] = useState(false);
-  const [showEditEventModal, setShowEditEventModal] = useState(false);
-  const [eventToDelete, setEventToDelete] = useState(null);
-  const [eventToEdit, setEventToEdit] = useState(null);
+  const {
+    showDeleteEventModal,
+    setShowDeleteEventModal,
+    showEditEventModal,
+    setShowEditEventModal,
+    showParticipantsModal,
+    setShowParticipantsModal,
+    eventToDelete,
+    eventToEdit,
+    eventToShowParticipants,
+    onShowParticipants,
+    onDelete,
+    onEdit,
+  } = useModalState();
 
   const confirmationModal = create(JoinCreateConfirmationModal);
-
-  const onShowParticipants = (data) => {
-    setEventToShowParticipants(data);
-    setShowParticipantsModal(true);
-  };
-
-  const onDelete = (data) => {
-    setEventToDelete(data);
-    setShowDeleteEventModal(true);
-  };
-
-  const onEdit = (data) => {
-    setEventToEdit(data);
-    setShowEditEventModal(true);
-  };
 
   if (!eventData || !renderEvents) {
     return (
@@ -72,7 +67,7 @@ const UserEventList = ({ renderEvents }) => {
         data={eventToEdit}
         user={user}
         allEvents={eventData}
-        checkConflict={checkConflict}
+        findScheduleConflict={findScheduleConflict}
         createConfirmationModal={confirmationModal}
       />
 

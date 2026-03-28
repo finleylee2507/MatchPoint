@@ -1,7 +1,7 @@
 import React, { useMemo } from "react";
 import { Button, Card, Row } from "react-bootstrap";
 
-import { calculateDateObjects } from "../../utilities/dateTime";
+import { getEventDateRange } from "../../utils/dateTime";
 import { TIMEZONE, MAX_PARTICIPANT_AVATARS } from "../../constants";
 import ellipsis from "../../assets/ellipsis.jpg";
 import "./UserEventCard.css";
@@ -15,7 +15,10 @@ const UserEventCard = ({
   onEdit,
   onLeave,
 }) => {
-  const [startDate] = useMemo(() => (event ? calculateDateObjects(event) : [null, null]), [event]);
+  const isOwner = user && event.owner === user.uid;
+  const canLeave = event.participants.includes(user.uid) && !isOwner;
+
+  const [startDate] = useMemo(() => (event ? getEventDateRange(event) : [null, null]), [event]);
 
   const participantsToShow = useMemo(() => {
     if (!event || !allUsers) return [];
@@ -73,7 +76,7 @@ const UserEventCard = ({
         </div>
       </div>
       <div className="card-footer">
-        {user && event.owner === user.uid && (
+        {isOwner && (
           <Button
             onClick={() => onEdit(event)}
             variant="warning"
@@ -84,7 +87,7 @@ const UserEventCard = ({
           </Button>
         )}
 
-        {user && event.owner === user.uid && (
+        {isOwner && (
           <Button
             onClick={() => onDelete(event)}
             variant="danger"
@@ -95,7 +98,7 @@ const UserEventCard = ({
           </Button>
         )}
 
-        {event.participants.includes(user.uid) && event.owner !== user.uid && (
+        {canLeave && (
           <Button
             size="lg"
             className="event-card-button leave-event-button profile-button"

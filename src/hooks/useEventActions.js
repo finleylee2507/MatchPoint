@@ -1,44 +1,36 @@
 import { useCallback } from "react";
 import { toast } from "react-toastify";
+import { deleteFile } from "../utils/firebase";
 import {
   deleteEvent,
-  deleteEventFromUsers,
-  deleteEventMessage,
-  deleteFile,
-  getNewMessageKey,
-  joinEvent,
-  joinLeaveEventMessage,
+  removeEventFromUsers,
+  updateEventParticipation,
   updateEvent,
-} from "../utilities/firebase";
-import { calculateDateObjects } from "../utilities/dateTime";
+} from "../services/eventService";
+import {
+  notifyEventDeletion,
+  generateMessageKey,
+  sendJoinLeaveNotification,
+} from "../services/messageService";
+import { getEventDateRange } from "../utils/dateTime";
 import { DEFAULT_COVER } from "../constants";
 
 export const useEventActions = ({ user, allUsers, eventData }) => {
-  const checkConflict = useCallback(
+  /** Checks if an event's time range overlaps with any of the user's existing events. */
+  const findScheduleConflict = useCallback(
     (data) => {
-      let isConflict = false;
-      const [targetEventStartDate, targetEventEndDate] = calculateDateObjects(data);
-      let conflictingEventName;
+      const [targetEventStartDate, targetEventEndDate] = getEventDateRange(data);
 
-      if (allUsers?.[user.uid]?.events) {
-        for (const eventId of allUsers[user.uid].events) {
-          if (eventId === data.id) continue;
-          const currEventObject = eventData?.[eventId];
-          if (!currEventObject) continue;
+      const conflict = (allUsers?.[user.uid]?.events ?? [])
+        .filter((eventId) => eventId !== data.id)
+        .map((eventId) => eventData?.[eventId])
+        .filter(Boolean)
+        .find((event) => {
+          const [start, end] = getEventDateRange(event);
+          return targetEventStartDate <= end && targetEventEndDate >= start;
+        });
 
-          const [currEventStartDate, currEventEndDate] = calculateDateObjects(currEventObject);
-
-          if (
-            targetEventStartDate <= currEventEndDate &&
-            targetEventEndDate >= currEventStartDate
-          ) {
-            isConflict = true;
-            conflictingEventName = currEventObject.name;
-            break;
-          }
-        }
-      }
-      return [isConflict, conflictingEventName];
+      return [!!conflict, conflict?.name];
     },
     [user, allUsers, eventData],
   );
@@ -50,18 +42,16 @@ export const useEventActions = ({ user, allUsers, eventData }) => {
         return;
       }
 
-      let shouldJoin = true;
-      const [isConflict, conflictingEventName] = checkConflict(data);
+      const [isConflict, conflictingEventName] = findScheduleConflict(data);
 
       if (isConflict) {
-        shouldJoin = await confirmationModal({
+        const shouldJoin = await confirmationModal({
           isShow: true,
           conflictingEventName,
           actionItem: "join",
         });
+        if (!shouldJoin) return;
       }
-
-      if (!shouldJoin) return;
 
       const ueid = data.id;
       const updatedParticipants = { participants: [...data.participants, user.uid] };
@@ -69,7 +59,7 @@ export const useEventActions = ({ user, allUsers, eventData }) => {
         events: allUsers[user.uid].events ? [...allUsers[user.uid].events, ueid] : [ueid],
       };
 
-      const newMessageKey = getNewMessageKey();
+      const newMessageKey = generateMessageKey();
       const newJoinMessage = {
         title: `New Event Participant for "${data.name}"`,
         id: newMessageKey,
@@ -84,9 +74,14 @@ export const useEventActions = ({ user, allUsers, eventData }) => {
         unreadMessages: [...allUsers[data.owner].unreadMessages, newMessageKey],
       };
 
-      const joinResult = await joinEvent(updatedParticipants, updatedUserEvents, ueid, user.uid);
+      const joinResult = await updateEventParticipation(
+        updatedParticipants,
+        updatedUserEvents,
+        ueid,
+        user.uid,
+      );
 
-      joinLeaveEventMessage(
+      sendJoinLeaveNotification(
         newJoinMessage,
         ownerUpdatedUnreadMessages,
         userUpdatedUnreadMessages,
@@ -104,7 +99,7 @@ export const useEventActions = ({ user, allUsers, eventData }) => {
 
       toast.success("Successfully joined event!", { position: toast.POSITION.TOP_RIGHT });
     },
-    [user, allUsers, checkConflict],
+    [user, allUsers, findScheduleConflict],
   );
 
   const handleLeaveEvent = useCallback(
@@ -120,9 +115,14 @@ export const useEventActions = ({ user, allUsers, eventData }) => {
         events: currUserEvents.filter((id) => id !== ueid),
       };
 
-      const leaveResult = await joinEvent(updatedParticipants, updatedUserEvents, ueid, user.uid);
+      const leaveResult = await updateEventParticipation(
+        updatedParticipants,
+        updatedUserEvents,
+        ueid,
+        user.uid,
+      );
 
-      const newMessageKey = getNewMessageKey();
+      const newMessageKey = generateMessageKey();
       const newLeaveMessage = {
         title: `A Participant Left the Event "${data.name}"`,
         id: newMessageKey,
@@ -137,7 +137,7 @@ export const useEventActions = ({ user, allUsers, eventData }) => {
         unreadMessages: [...allUsers[data.owner].unreadMessages, newMessageKey],
       };
 
-      joinLeaveEventMessage(
+      sendJoinLeaveNotification(
         newLeaveMessage,
         ownerUpdatedUnreadMessages,
         userUpdatedUnreadMessages,
@@ -165,14 +165,14 @@ export const useEventActions = ({ user, allUsers, eventData }) => {
         return { events: userNewEvents };
       });
 
-      await deleteEventFromUsers(eventToDelete.participants, newParticipantsEvent);
+      await removeEventFromUsers(eventToDelete.participants, newParticipantsEvent);
       const deleteResult = await deleteEvent(eventToDelete.id);
 
       if (eventToDelete.imgSrc && eventToDelete.imgSrc !== DEFAULT_COVER) {
         await deleteFile(eventToDelete.imgSrc);
       }
 
-      const newMessageKey = getNewMessageKey();
+      const newMessageKey = generateMessageKey();
       const newMessage = {
         content: `We're sorry to inform you the event '${eventToDelete.name}' that you're a part of has been cancelled. Please keep an eye out for new available events, or you can create one yourself!`,
         title: `Event "${eventToDelete.name}" Cancelled`,
@@ -184,7 +184,7 @@ export const useEventActions = ({ user, allUsers, eventData }) => {
         unreadMessages: [...allUsers[participant].unreadMessages, newMessageKey],
       }));
 
-      deleteEventMessage(
+      notifyEventDeletion(
         newMessage,
         updatedParticipantsMessages,
         eventToDelete.participants,
@@ -217,7 +217,7 @@ export const useEventActions = ({ user, allUsers, eventData }) => {
   }, []);
 
   return {
-    checkConflict,
+    findScheduleConflict,
     handleJoinEvent,
     handleLeaveEvent,
     handleDeleteEvent,

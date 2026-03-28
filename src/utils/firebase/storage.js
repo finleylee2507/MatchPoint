@@ -3,19 +3,15 @@ import { storage } from "./config";
 
 export const uploadFile = async (file) => {
   const fileLink = `images/${file.name}`;
-  let downloadURL = "";
-  let isSuccessful = false;
   const imageReference = sRef(storage, fileLink);
 
   try {
     await uploadBytes(imageReference, file);
-    downloadURL = await getDownloadURL(imageReference);
-    isSuccessful = true;
+    const downloadURL = await getDownloadURL(imageReference);
+    return [true, downloadURL];
   } catch (_err) {
-    // upload failed
+    return [false, ""];
   }
-
-  return [isSuccessful, downloadURL];
 };
 
 export const deleteFile = async (url) => {
@@ -27,14 +23,12 @@ export const deleteFile = async (url) => {
   }
 };
 
-export const getImageLinkOfExistingImage = async (imageFileName) => {
+export const getImageUrl = async (imageFileName) => {
   const fileLink = `images/${imageFileName}`;
-  let imageLink = "";
   const imageReference = sRef(storage, fileLink);
   try {
-    imageLink = await getDownloadURL(imageReference);
+    return await getDownloadURL(imageReference);
   } catch (_err) {
-    // failed to get image link
+    return "";
   }
-  return imageLink;
 };

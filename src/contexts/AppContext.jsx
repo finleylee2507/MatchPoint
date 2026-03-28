@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useMemo } from "react";
-import { useAuthState, useDbData } from "../utilities/firebase";
+import { useAuthState, useDbData } from "../utils/firebase";
 
 const AuthContext = createContext(null);
 const DataContext = createContext(null);

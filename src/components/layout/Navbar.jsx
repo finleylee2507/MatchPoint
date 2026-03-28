@@ -1,7 +1,7 @@
 import React from "react";
 import { Container, Nav, Navbar, Offcanvas } from "react-bootstrap";
-import { useLocation, useNavigate } from "react-router-dom";
-import { signOut } from "../../utilities/firebase";
+import { NavLink, useNavigate } from "react-router-dom";
+import { signOut } from "../../utils/firebase";
 import { useAuth, useData } from "../../contexts/AppContext";
 import "./Navbar.css";
 
@@ -23,16 +23,15 @@ const SignOutButton = () => {
 const NavBar = () => {
   const { user } = useAuth();
   const { users } = useData();
-  const location = useLocation();
 
-  const numberOfUnread = (user && users?.[user.uid]?.unreadMessages?.length) || 0;
+  const unreadCount = users?.[user.uid]?.unreadMessages?.length ?? 0;
 
   return (
     <>
       <Navbar expand="false" className="bar navbar-expand-lg navbar-light">
         <Container fluid>
           <Navbar.Toggle aria-controls={`offcanvasNavbar`} />
-          <Navbar.Brand className="logo" href="/allEvents">
+          <Navbar.Brand as={NavLink} to="/allEvents" className="logo">
             MatchPoint
           </Navbar.Brand>
           <Navbar.Offcanvas
@@ -46,30 +45,19 @@ const NavBar = () => {
             </Offcanvas.Header>
             <Offcanvas.Body>
               <Nav className="justify-content-end flex-grow-1 pe-3">
-                <Nav.Link
-                  className={`nav-link-events ${
-                    location.pathname === "/allEvents" ? "active" : ""
-                  }`}
-                  href="/allEvents"
-                >
+                <Nav.Link as={NavLink} to="/allEvents" className="nav-link-events">
                   All Events
                 </Nav.Link>
-                <Nav.Link
-                  className={`nav-link-inbox ${location.pathname === "/inbox" ? "active" : ""}`}
-                  href="/inbox"
-                >
+                <Nav.Link as={NavLink} to="/inbox" className="nav-link-inbox">
                   Inbox
-                  {numberOfUnread !== 0 ? (
-                    <span className="number-of-unread">{numberOfUnread}</span>
+                  {unreadCount > 0 ? (
+                    <span className="number-of-unread">{unreadCount}</span>
                   ) : (
                     <span></span>
                   )}
                 </Nav.Link>
 
-                <Nav.Link
-                  className={`nav-link-profile ${location.pathname === "/profile" ? "active" : ""}`}
-                  href="/profile"
-                >
+                <Nav.Link as={NavLink} to="/profile" className="nav-link-profile">
                   Profile
                 </Nav.Link>
               </Nav>

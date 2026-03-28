@@ -2,33 +2,25 @@ import { TIMEZONE } from "../constants";
 
 export const parseDateTimeString = (dateTimeString) => {
   const weekdays = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-  let dateTimeObject = new Date(dateTimeString);
-  let temp = dateTimeObject.toLocaleString("en-US", {
+  const dateTimeObject = new Date(dateTimeString);
+  const localeString = dateTimeObject.toLocaleString("en-US", {
     timeZone: TIMEZONE,
     hour12: false,
   });
-  const [first, second] = temp.split(",").map((item) => item.trim());
-  let [month, day, year] = first.split("/");
-  let [hours, minutes, seconds] = second.split(":");
+  const [first, second] = localeString.split(",").map((item) => item.trim());
+  const [rawMonth, rawDay, year] = first.split("/");
+  const [rawHours, minutes, seconds] = second.split(":");
 
-  //0 padding
-  month = month.padStart(2, "0");
-  day = day.padStart(2, "0");
-  hours = hours.padStart(2, "0");
+  const month = rawMonth.padStart(2, "0");
+  const day = rawDay.padStart(2, "0");
+  const hours = rawHours.padStart(2, "0");
+  const weekday = weekdays[dateTimeObject.getDay()];
 
-  let weekday = weekdays[dateTimeObject.getDay()];
-  return {
-    month: month,
-    day: day,
-    year: year,
-    hours: hours,
-    minutes: minutes,
-    seconds: seconds,
-    weekday: weekday,
-  };
+  return { month, day, year, hours, minutes, seconds, weekday };
 };
 
-export const calculateDateObjects = (data) => {
+/** Returns the [startDate, endDate] for an event based on its dateTimeString and duration. */
+export const getEventDateRange = (data) => {
   const eventStartDate = new Date(data.dateTimeString);
   const eventDuration = data.duration;
   const eventEndDate = new Date(eventStartDate);

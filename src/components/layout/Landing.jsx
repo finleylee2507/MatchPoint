@@ -1,6 +1,7 @@
 // Landing Page
 
-import { addNewUser, signInWithGoogle } from "../../utilities/firebase";
+import { signInWithGoogle } from "../../utils/firebase";
+import { addNewUser } from "../../services/userService";
 import { useAuth, useData } from "../../contexts/AppContext";
 import { Button } from "react-bootstrap";
 import { Navigate } from "react-router-dom";
@@ -37,16 +38,18 @@ const Landing = () => {
   const { user } = useAuth();
   const { users: allUsers } = useData();
 
-  if (user && allUsers) {
-    if (!allUsers[user.uid]) {
-      const newUser = {
+  const isNewUser = user && allUsers && !allUsers[user.uid];
+
+  if (isNewUser) {
+    addNewUser(
+      {
         displayName: user.displayName,
         email: user.email,
         unreadMessages: ["welcome"],
         photoURL: user.photoURL,
-      };
-      addNewUser(newUser, user.uid);
-    }
+      },
+      user.uid,
+    );
   }
 
   return user ? (

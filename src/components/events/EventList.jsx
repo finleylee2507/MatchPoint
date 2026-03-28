@@ -8,12 +8,9 @@ import "react-toastify/dist/ReactToastify.css";
 
 import { useAuth, useData } from "../../contexts/AppContext";
 import { useEventActions } from "../../hooks/useEventActions";
-import {
-  addNewEvent,
-  createEventMessage,
-  getNewEventKey,
-  getNewMessageKey,
-} from "../../utilities/firebase";
+import { useModalState } from "../../hooks/useModalState";
+import { addNewEvent, generateEventKey } from "../../services/eventService";
+import { createEventMessage, generateMessageKey } from "../../services/messageService";
 import { DEFAULT_COVER, MAX_EVENTS_PER_USER } from "../../constants";
 
 import EventCard from "./EventCard";
@@ -30,19 +27,33 @@ const EventList = () => {
   const { user } = useAuth();
   const { events: eventData, users: allUsers } = useData();
 
-  const { checkConflict, handleJoinEvent, handleLeaveEvent, handleDeleteEvent, handleEditEvent } =
-    useEventActions({ user, allUsers, eventData });
+  const {
+    findScheduleConflict,
+    handleJoinEvent,
+    handleLeaveEvent,
+    handleDeleteEvent,
+    handleEditEvent,
+  } = useEventActions({ user, allUsers, eventData });
+
+  const {
+    showDeleteEventModal,
+    setShowDeleteEventModal,
+    showEditEventModal,
+    setShowEditEventModal,
+    showParticipantsModal,
+    setShowParticipantsModal,
+    eventToDelete,
+    eventToEdit,
+    eventToShowParticipants,
+    onShowParticipants,
+    onDelete,
+    onEdit,
+  } = useModalState();
 
   const [searchFilter, setSearchFilter] = useState("");
   const [showAddEventModal, setShowAddEventModal] = useState(false);
   const [showSeeMoreModal, setShowSeeMoreModal] = useState(false);
-  const [showDeleteEventModal, setShowDeleteEventModal] = useState(false);
-  const [showEditEventModal, setShowEditEventModal] = useState(false);
-  const [showParticipantsModal, setShowParticipantsModal] = useState(false);
   const [modalDataSeeMore, setModalDataSeeMore] = useState(null);
-  const [eventToShowParticipants, setEventToShowParticipants] = useState(null);
-  const [eventToDelete, setEventToDelete] = useState(null);
-  const [eventToEdit, setEventToEdit] = useState(null);
 
   const confirmationModal = create(JoinCreateConfirmationModal);
 
@@ -70,8 +81,8 @@ const EventList = () => {
     newEventData.imgSrc = DEFAULT_COVER;
     newEventData.owner = user.uid;
 
-    const newEventKey = getNewEventKey();
-    const newMessageKey = getNewMessageKey();
+    const newEventKey = generateEventKey();
+    const newMessageKey = generateMessageKey();
 
     newEventData.id = newEventKey;
     newEventData.participants.push(user.uid);
@@ -100,24 +111,9 @@ const EventList = () => {
 
   const onJoin = (data) => handleJoinEvent(data, confirmationModal);
 
-  const onDelete = (data) => {
-    setEventToDelete(data);
-    setShowDeleteEventModal(true);
-  };
-
-  const onEdit = (data) => {
-    setEventToEdit(data);
-    setShowEditEventModal(true);
-  };
-
   const onShowDetails = (data) => {
     setModalDataSeeMore(data);
     setShowSeeMoreModal(true);
-  };
-
-  const onShowParticipants = (data) => {
-    setEventToShowParticipants(data);
-    setShowParticipantsModal(true);
   };
 
   if (!eventData || !user || !allUsers) {
@@ -154,7 +150,7 @@ const EventList = () => {
           handleClose={() => setShowAddEventModal(false)}
           handleSubmit={handleAddEventSubmit}
           user={user}
-          checkConflict={checkConflict}
+          findScheduleConflict={findScheduleConflict}
           createConfirmationModal={confirmationModal}
         />
       </div>
@@ -199,7 +195,7 @@ const EventList = () => {
         handleClose={() => setShowAddEventModal(false)}
         handleSubmit={handleAddEventSubmit}
         user={user}
-        checkConflict={checkConflict}
+        findScheduleConflict={findScheduleConflict}
         createConfirmationModal={confirmationModal}
       />
 
@@ -219,7 +215,7 @@ const EventList = () => {
         data={eventToEdit}
         user={user}
         allEvents={eventData}
-        checkConflict={checkConflict}
+        findScheduleConflict={findScheduleConflict}
         createConfirmationModal={confirmationModal}
       />
 

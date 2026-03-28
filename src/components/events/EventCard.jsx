@@ -9,7 +9,7 @@ import {
   faUserPlus,
 } from "@fortawesome/free-solid-svg-icons";
 
-import { calculateDateObjects } from "../../utilities/dateTime";
+import { getEventDateRange } from "../../utils/dateTime";
 import { TIMEZONE, MAX_PARTICIPANT_AVATARS } from "../../constants";
 import ellipsis from "../../assets/ellipsis.jpg";
 import defaultCover from "../../assets/MatchPoint.png";
@@ -28,9 +28,14 @@ const EventCard = ({
 }) => {
   const { name, location, maxCap, imgSrc: rawImgSrc, participants, owner } = cardData;
 
+  const isOwner = owner === user.uid;
+  const isParticipant = participants.includes(user.uid);
+  const canJoin = !isOwner && !isParticipant;
+  const canLeave = isParticipant && !isOwner;
+
   const imgSrc = !rawImgSrc || rawImgSrc === "default" ? defaultCover : rawImgSrc;
 
-  const [startDate, endDate] = useMemo(() => calculateDateObjects(cardData), [cardData]);
+  const [startDate, endDate] = useMemo(() => getEventDateRange(cardData), [cardData]);
 
   const participantsToShow = useMemo(() => {
     if (!cardData || !allUsers) return [];
@@ -170,7 +175,7 @@ const EventCard = ({
         </div>
 
         <div className="card-footer">
-          {owner !== user.uid && !participants.includes(user.uid) && (
+          {canJoin && (
             <Button
               className="event-card-button join-event-button"
               data-testid="join-event"
@@ -182,7 +187,7 @@ const EventCard = ({
             </Button>
           )}
 
-          {owner === user.uid && (
+          {isOwner && (
             <Button
               onClick={() => onEdit(cardData)}
               variant="warning"
@@ -193,7 +198,7 @@ const EventCard = ({
             </Button>
           )}
 
-          {owner === user.uid && (
+          {isOwner && (
             <div data-cy="delete-event-button">
               <Button
                 onClick={() => onDelete(cardData)}
@@ -206,7 +211,7 @@ const EventCard = ({
             </div>
           )}
 
-          {participants.includes(user.uid) && owner !== user.uid && (
+          {canLeave && (
             <Button
               size="lg"
               data-testid="leave-event"

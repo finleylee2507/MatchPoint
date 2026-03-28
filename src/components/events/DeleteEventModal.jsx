@@ -8,7 +8,7 @@ const DeleteEventModal = ({ show, handleClose, handleDelete }) => {
 
   const yesButtonHandler = async () => {
     //call Event List's delete event function
-    let deleteResult = await handleDelete();
+    const deleteResult = await handleDelete();
 
     setDeletionStatus(deleteResult ? 1 : 2);
 

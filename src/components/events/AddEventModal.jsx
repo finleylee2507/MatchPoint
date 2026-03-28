@@ -13,7 +13,7 @@ const AddEventModal = ({
   handleClose,
   handleSubmit,
   user,
-  checkConflict,
+  findScheduleConflict,
   createConfirmationModal,
 }) => {
   const [formData, setFormData] = useState({
@@ -66,7 +66,7 @@ const AddEventModal = ({
   );
 
   //0->not submitted, 1-> submitting
-  let [submissionStatus, setSubmissionStatus] = useState(0);
+  const [submissionStatus, setSubmissionStatus] = useState(0);
   const [validated, setValidated] = useState(false);
 
   const handleChange = (event) => {
@@ -110,40 +110,34 @@ const AddEventModal = ({
     };
 
     //check if the to-be-created event conflicts with any current events
-    let [isConflict, conflictingEventName] = checkConflict(newEvent);
-    let shouldCreate = true;
+    const [isConflict, conflictingEventName] = findScheduleConflict(newEvent);
 
     if (isConflict) {
-      shouldCreate = await createConfirmationModal({
+      const shouldCreate = await createConfirmationModal({
         isShow: true,
-        conflictingEventName: conflictingEventName,
+        conflictingEventName,
         actionItem: "create",
       });
+      if (!shouldCreate) {
+        clearStates();
+        handleClose();
+        return;
+      }
     }
 
-    if (shouldCreate) {
-      const newMessage = {
-        content: `Congratulations ${user.displayName}! Your event titled '${formData.eventName}' is officially live! The event is now listed on the 'All Event' page. 
+    const newMessage = {
+      content: `Congratulations ${user.displayName}! Your event titled '${formData.eventName}' is officially live! The event is now listed on the 'All Event' page. 
         You can also find it in the 'upcoming' section of your profile page. You will receive notifications when people join or leave your event. Have fun!!!`,
-        title: `Event "${formData.eventName}" Successfully Created`,
-        timeStamp: new Date().toUTCString(),
-      };
+      title: `Event "${formData.eventName}" Successfully Created`,
+      timeStamp: new Date().toUTCString(),
+    };
 
-      //call parent's function to submit event to database
-      try {
-        await handleSubmit(newEvent, newMessage, formData.imageFile);
-
-        clearStates();
-
-        //close modal
-        handleClose();
-      } catch (error) {
-        setSubmissionStatus(0);
-      }
-    } else {
-      //if the user selects "no"
+    try {
+      await handleSubmit(newEvent, newMessage, formData.imageFile);
       clearStates();
       handleClose();
+    } catch (error) {
+      setSubmissionStatus(0);
     }
   };
   return (

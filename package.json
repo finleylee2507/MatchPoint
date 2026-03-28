@@ -10,7 +10,6 @@
     "lint": "eslint src/",
     "lint:fix": "eslint src/ --fix",
     "format": "prettier --write \"src/**/*.{js,jsx,css}\"",
-    "em:start": "firebase emulators:start --import=./saved-data --export-on-exit --only database,auth",
     "cy:open": "cypress open"
   },
   "dependencies": {

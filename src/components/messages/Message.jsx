@@ -1,10 +1,10 @@
 import React, { useMemo } from "react";
 import "./Message.css";
-import { updateReadAndUnreadMessages } from "../../utilities/firebase";
+import { updateMessageReadStatus } from "../../services/messageService";
 import { faTrashCan } from "@fortawesome/free-regular-svg-icons";
 import { faCircle } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { parseDateTimeString } from "../../utilities/dateTime";
+import { parseDateTimeString } from "../../utils/dateTime";
 
 const Message = ({
   message,
@@ -32,69 +32,42 @@ const Message = ({
     if (message.id === "welcome") {
       return;
     }
-    let updatedMessageData = {};
 
-    if (!allUsers[user.uid].readMessages) {
-      //user has no read messages
-      // Update the list of unread messages
-      let userUnreadMessages = allUsers[user.uid].unreadMessages;
+    const hasNoReadMessages = !allUsers[user.uid].readMessages;
 
-      userUnreadMessages = userUnreadMessages.filter((messageId) => messageId !== message.id);
-      updatedMessageData.unreadMessages = userUnreadMessages;
-      updatedMessageData.readMessages = [message.id];
-
-      // Call firebase function to update read and unread messages
-      updateReadAndUnreadMessages(updatedMessageData, user.uid);
-    } else {
-      //user has read messages
-
-      if (!allUsers[user.uid].readMessages.includes(message.id)) {
-        //make sure the message is not already in the read message list
-
-        // Update the list of unread messages
-        let userUnreadMessages = allUsers[user.uid].unreadMessages;
-
-        userUnreadMessages = userUnreadMessages.filter((messageId) => messageId !== message.id);
-        updatedMessageData.unreadMessages = userUnreadMessages;
-        updatedMessageData.readMessages = [...allUsers[user.uid].readMessages, message.id];
-
-        // Call firebase function to update read and unread messages
-        updateReadAndUnreadMessages(updatedMessageData, user.uid);
-      }
+    if (hasNoReadMessages) {
+      const updatedMessageData = {
+        unreadMessages: allUsers[user.uid].unreadMessages.filter((id) => id !== message.id),
+        readMessages: [message.id],
+      };
+      updateMessageReadStatus(updatedMessageData, user.uid);
+    } else if (!allUsers[user.uid].readMessages.includes(message.id)) {
+      const updatedMessageData = {
+        unreadMessages: allUsers[user.uid].unreadMessages.filter((id) => id !== message.id),
+        readMessages: [...allUsers[user.uid].readMessages, message.id],
+      };
+      updateMessageReadStatus(updatedMessageData, user.uid);
     }
   };
 
   const deleteMessage = (e) => {
     e.stopPropagation();
 
-    let updatedMessageData = {};
+    const hasNoReadMessages = !allUsers[user.uid].readMessages;
 
-    if (!allUsers[user.uid].readMessages) {
-      //user has no read messages
-      // Update the list of unread messages
-      let userUnreadMessages = allUsers[user.uid].unreadMessages;
-
-      userUnreadMessages = userUnreadMessages.filter((messageId) => messageId !== message.id);
-      updatedMessageData.unreadMessages = userUnreadMessages;
-      updatedMessageData.readMessages = [];
-
-      // Call firebase function to update read and unread messages
-      updateReadAndUnreadMessages(updatedMessageData, user.uid);
+    if (hasNoReadMessages) {
+      const updatedMessageData = {
+        unreadMessages: allUsers[user.uid].unreadMessages.filter((id) => id !== message.id),
+        readMessages: [],
+      };
+      updateMessageReadStatus(updatedMessageData, user.uid);
       displayDeletedMesasge();
     } else {
-      //user has read messages
-
-      // Update the list of unread messages
-      let userUnreadMessages = allUsers[user.uid].unreadMessages;
-      let userReadMessages = allUsers[user.uid].readMessages;
-      userUnreadMessages = userUnreadMessages.filter((messageId) => messageId !== message.id);
-
-      userReadMessages = userReadMessages.filter((messageId) => messageId !== message.id);
-
-      updatedMessageData.unreadMessages = userUnreadMessages;
-      updatedMessageData.readMessages = userReadMessages;
-      // Call firebase function to update read and unread messages
-      updateReadAndUnreadMessages(updatedMessageData, user.uid);
+      const updatedMessageData = {
+        unreadMessages: allUsers[user.uid].unreadMessages.filter((id) => id !== message.id),
+        readMessages: allUsers[user.uid].readMessages.filter((id) => id !== message.id),
+      };
+      updateMessageReadStatus(updatedMessageData, user.uid);
       displayDeletedMesasge();
     }
   };

@@ -22,13 +22,15 @@ const MessageList = () => {
     });
   };
 
-  if (
-    !user ||
-    !allUsers ||
-    !allMessages ||
-    !allUsers[user.uid] ||
-    (!allUsers[user.uid].unreadMessages && !allUsers[user.uid].readMessages)
-  ) {
+  const userData = user && allUsers?.[user.uid];
+  const isMessageDataLoaded =
+    user &&
+    allUsers &&
+    allMessages &&
+    userData &&
+    (userData.unreadMessages || userData.readMessages);
+
+  if (!isMessageDataLoaded) {
     return (
       <div className="message-list">
         <div className="loading-container">
@@ -39,7 +41,6 @@ const MessageList = () => {
     );
   }
 
-  const userData = allUsers[user.uid];
   const allUserMessages = [...(userData.unreadMessages || []), ...(userData.readMessages || [])];
 
   const unreadMessages = allUserMessages.filter((messageId) =>
