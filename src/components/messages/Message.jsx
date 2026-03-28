@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useMemo } from "react";
 import "./Message.css";
 import { updateReadAndUnreadMessages } from "../../utilities/firebase";
 import { faTrashCan } from "@fortawesome/free-regular-svg-icons";
@@ -15,28 +15,14 @@ const Message = ({
   isRead,
   displayDeletedMesasge,
 }) => {
-  if (message === undefined || allUsers === undefined || user === undefined) {
-    return "";
-  }
-
-  const [dateTimeObject, setDateTimeObject] = useState(null);
-
-  useEffect(() => {
-    if (message !== undefined && message.timeStamp !== "undated") {
-      //don't parse date for welcome message
-      let { month, day, year, hours, minutes, seconds, weekday } =
-        parseDateTimeString(message.timeStamp);
-      setDateTimeObject({
-        month: month,
-        day: day,
-        year: year,
-        hours: hours,
-        minutes: minutes,
-        seconds: seconds,
-        weekday: weekday,
-      });
-    }
+  const dateTimeObject = useMemo(() => {
+    if (!message || message.timeStamp === "undated") return null;
+    return parseDateTimeString(message.timeStamp);
   }, [message]);
+
+  if (!message || !allUsers || !user) {
+    return null;
+  }
   const handleMessageClick = () => {
     markAsRead();
     setCurrentMessageToDisplay(message);
@@ -53,9 +39,7 @@ const Message = ({
       // Update the list of unread messages
       let userUnreadMessages = allUsers[user.uid].unreadMessages;
 
-      userUnreadMessages = userUnreadMessages.filter(
-        (messageId) => messageId !== message.id,
-      );
+      userUnreadMessages = userUnreadMessages.filter((messageId) => messageId !== message.id);
       updatedMessageData.unreadMessages = userUnreadMessages;
       updatedMessageData.readMessages = [message.id];
 
@@ -70,14 +54,9 @@ const Message = ({
         // Update the list of unread messages
         let userUnreadMessages = allUsers[user.uid].unreadMessages;
 
-        userUnreadMessages = userUnreadMessages.filter(
-          (messageId) => messageId !== message.id,
-        );
+        userUnreadMessages = userUnreadMessages.filter((messageId) => messageId !== message.id);
         updatedMessageData.unreadMessages = userUnreadMessages;
-        updatedMessageData.readMessages = [
-          ...allUsers[user.uid].readMessages,
-          message.id,
-        ];
+        updatedMessageData.readMessages = [...allUsers[user.uid].readMessages, message.id];
 
         // Call firebase function to update read and unread messages
         updateReadAndUnreadMessages(updatedMessageData, user.uid);
@@ -95,9 +74,7 @@ const Message = ({
       // Update the list of unread messages
       let userUnreadMessages = allUsers[user.uid].unreadMessages;
 
-      userUnreadMessages = userUnreadMessages.filter(
-        (messageId) => messageId !== message.id,
-      );
+      userUnreadMessages = userUnreadMessages.filter((messageId) => messageId !== message.id);
       updatedMessageData.unreadMessages = userUnreadMessages;
       updatedMessageData.readMessages = [];
 
@@ -110,13 +87,9 @@ const Message = ({
       // Update the list of unread messages
       let userUnreadMessages = allUsers[user.uid].unreadMessages;
       let userReadMessages = allUsers[user.uid].readMessages;
-      userUnreadMessages = userUnreadMessages.filter(
-        (messageId) => messageId !== message.id,
-      );
+      userUnreadMessages = userUnreadMessages.filter((messageId) => messageId !== message.id);
 
-      userReadMessages = userReadMessages.filter(
-        (messageId) => messageId !== message.id,
-      );
+      userReadMessages = userReadMessages.filter((messageId) => messageId !== message.id);
 
       updatedMessageData.unreadMessages = userUnreadMessages;
       updatedMessageData.readMessages = userReadMessages;
@@ -129,21 +102,14 @@ const Message = ({
   return (
     <div
       className={
-        "message" +
-        (isRead ? " read" : "") +
-        (message.id === "welcome" ? " default" : " custom")
+        "message" + (isRead ? " read" : "") + (message.id === "welcome" ? " default" : " custom")
       }
       onClick={handleMessageClick}
     >
       <div className="message-upper-container">
-        <FontAwesomeIcon
-          icon={faCircle}
-          className={"unread-dot" + (isRead ? " read" : "")}
-        />
+        <FontAwesomeIcon icon={faCircle} className={"unread-dot" + (isRead ? " read" : "")} />
 
-        <h2 className={"message-card-title" + (isRead ? " read" : "")}>
-          {message.title}
-        </h2>
+        <h2 className={"message-card-title" + (isRead ? " read" : "")}>{message.title}</h2>
 
         <div className="date-and-delete-container">
           {dateTimeObject && (

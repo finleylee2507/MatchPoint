@@ -117,3 +117,10 @@ package-lock.json
 # GitHub skills/plugins
 .github/skills/
 .github/hooks/
+# Build output
+dist/
+
+# Planning files
+task_plan.md
+progress.md
+findings.md

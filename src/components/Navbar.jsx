@@ -46,26 +46,19 @@ const NavBar = ({ numberOfUnread }) => {
             className="burger-menu"
           >
             <Offcanvas.Header closeButton>
-              <Offcanvas.Title id={`offcanvasNavbarLabel`}>
-                MatchPoint
-              </Offcanvas.Title>
+              <Offcanvas.Title id={`offcanvasNavbarLabel`}>MatchPoint</Offcanvas.Title>
             </Offcanvas.Header>
             <Offcanvas.Body>
               <Nav className="justify-content-end flex-grow-1 pe-3">
-                {/* <Nav.Link href="#action1">Profile</Nav.Link> */}
                 <Nav.Link
-                  className={`nav-link-events ${
-                    activeLink === "/allEvents" ? "active" : ""
-                  }`}
+                  className={`nav-link-events ${activeLink === "/allEvents" ? "active" : ""}`}
                   href="/allEvents"
                   onClick={() => handleClick("/allEvents")}
                 >
                   All Events
                 </Nav.Link>
                 <Nav.Link
-                  className={`nav-link-inbox ${
-                    activeLink === "/inbox" ? "active" : ""
-                  }`}
+                  className={`nav-link-inbox ${activeLink === "/inbox" ? "active" : ""}`}
                   href="/inbox"
                   onClick={() => handleClick("/inbox")}
                 >
@@ -78,9 +71,7 @@ const NavBar = ({ numberOfUnread }) => {
                 </Nav.Link>
 
                 <Nav.Link
-                  className={`nav-link-profile ${
-                    activeLink === "/profile" ? "active" : ""
-                  }`}
+                  className={`nav-link-profile ${activeLink === "/profile" ? "active" : ""}`}
                   href="/profile"
                   onClick={() => handleClick("/profile")}
                 >

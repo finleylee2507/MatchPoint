@@ -1,7 +1,13 @@
 import React, { useEffect, useState } from "react";
 import { Button, Form, Modal, Spinner } from "react-bootstrap";
-import "./EditEventModal.css";
 import { parseDateTimeString } from "../../utilities/dateTime";
+import {
+  CST_OFFSET_MS,
+  MAX_CAPACITY,
+  MIN_DURATION_HOURS,
+  MAX_DURATION_HOURS,
+} from "../../constants";
+import "./EditEventModal.css";
 
 const EditEventModal = ({
   show,
@@ -21,10 +27,8 @@ const EditEventModal = ({
     imageFile: "",
     dateString: "",
     timeString: "",
-    currentDate: new Date(new Date().getTime() - 60 * 60 * 1000 * 6)
-      .toISOString()
-      .split("T")[0],
-    currentTime: new Date(new Date().getTime() - 60 * 60 * 1000 * 6)
+    currentDate: new Date(new Date().getTime() - CST_OFFSET_MS).toISOString().split("T")[0],
+    currentTime: new Date(new Date().getTime() - CST_OFFSET_MS)
       .toISOString()
       .split("T")[1]
       .substring(0, 5),
@@ -39,9 +43,7 @@ const EditEventModal = ({
 
   const initializeForm = () => {
     if (data) {
-      let { month, day, year, hours, minutes, seconds } = parseDateTimeString(
-        data.dateTimeString,
-      );
+      let { month, day, year, hours, minutes, seconds } = parseDateTimeString(data.dateTimeString);
 
       setFormData((prevFormData) => ({
         ...prevFormData,
@@ -99,9 +101,7 @@ const EditEventModal = ({
     }
 
     //create event based on form input
-    const eventDateTime = new Date(
-      `${formData.dateString} ${formData.timeString}`,
-    );
+    const eventDateTime = new Date(`${formData.dateString} ${formData.timeString}`);
     const dateTimeString = eventDateTime.toUTCString();
     const newEvent = {
       ...data,
@@ -129,10 +129,7 @@ const EditEventModal = ({
     if (shouldCreate) {
       //call parent's function to submit event to database
       try {
-        const submissionResult = await handleSubmit(
-          newEvent,
-          formData.imageFile,
-        );
+        const submissionResult = await handleSubmit(newEvent, formData.imageFile);
         setSubmissionStatus(0);
 
         clearStates();
@@ -140,7 +137,6 @@ const EditEventModal = ({
         //close modal
         handleClose();
       } catch (error) {
-        console.log(error);
         setSubmissionStatus(0);
       }
     } else {
@@ -165,12 +161,7 @@ const EditEventModal = ({
         <Modal.Title>Edit the event</Modal.Title>
       </Modal.Header>
       <Modal.Body>
-        <Form
-          noValidate
-          validated={validated}
-          onSubmit={createEvent}
-          id="create-event-form"
-        >
+        <Form noValidate validated={validated} onSubmit={createEvent} id="create-event-form">
           <Form.Group className="mb-3" controlId="event-name">
             <Form.Label>Event Name</Form.Label>
             <Form.Control
@@ -208,9 +199,7 @@ const EditEventModal = ({
               required
               autoFocus
             />
-            <Form.Control.Feedback type="invalid">
-              Please provide a location.
-            </Form.Control.Feedback>
+            <Form.Control.Feedback type="invalid">Please provide a location.</Form.Control.Feedback>
           </Form.Group>
 
           <Form.Group className="mb-3" controlId="event-capacity">
@@ -218,7 +207,7 @@ const EditEventModal = ({
             <Form.Control
               type="number"
               min="1"
-              max="100"
+              max={MAX_CAPACITY}
               name="eventCapacity"
               value={formData.eventCapacity}
               onChange={handleChange}
@@ -253,11 +242,7 @@ const EditEventModal = ({
               name="timeString"
               onChange={handleChange}
               value={formData.timeString}
-              min={
-                formData.dateString === formData.currentDate
-                  ? formData.currentTime
-                  : "00:00"
-              }
+              min={formData.dateString === formData.currentDate ? formData.currentTime : "00:00"}
               autoFocus
               required
             />
@@ -270,8 +255,8 @@ const EditEventModal = ({
             <Form.Label>Duration (hour)</Form.Label>
             <Form.Control
               type="number"
-              min="1"
-              max="24"
+              min={MIN_DURATION_HOURS}
+              max={MAX_DURATION_HOURS}
               step="0.1"
               name="eventDuration"
               value={formData.eventDuration}
@@ -304,20 +289,11 @@ const EditEventModal = ({
 
           <Form.Group className="mb-3" controlId="upload-image">
             <Form.Label>Update Cover Image (Optional)</Form.Label>
-            <Form.Control
-              type="file"
-              name="imageFile"
-              accept="image/*"
-              disabled
-            />
-            <Form.Text className="text-muted">
-              Image upload is disabled in this demo.
-            </Form.Text>
+            <Form.Control type="file" name="imageFile" accept="image/*" disabled />
+            <Form.Text className="text-muted">Image upload is disabled in this demo.</Form.Text>
           </Form.Group>
 
-          <div className="submission-status">
-            {submissionStatus === 1 && editingEventElement}
-          </div>
+          <div className="submission-status">{submissionStatus === 1 && editingEventElement}</div>
         </Form>
       </Modal.Body>
       <Modal.Footer>

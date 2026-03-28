@@ -1,5 +1,11 @@
 import React, { useState } from "react";
 import { Button, Form, Modal, Spinner } from "react-bootstrap";
+import {
+  CST_OFFSET_MS,
+  MAX_CAPACITY,
+  MIN_DURATION_HOURS,
+  MAX_DURATION_HOURS,
+} from "../../constants";
 import "./AddEventModal.css";
 
 const AddEventModal = ({
@@ -18,10 +24,8 @@ const AddEventModal = ({
     imageFile: "",
     dateString: "",
     timeString: "",
-    currentDate: new Date(new Date().getTime() - 60 * 60 * 1000 * 6)
-      .toISOString()
-      .split("T")[0],
-    currentTime: new Date(new Date().getTime() - 60 * 60 * 1000 * 6)
+    currentDate: new Date(new Date().getTime() - CST_OFFSET_MS).toISOString().split("T")[0],
+    currentTime: new Date(new Date().getTime() - CST_OFFSET_MS)
       .toISOString()
       .split("T")[1]
       .substring(0, 5),
@@ -37,10 +41,8 @@ const AddEventModal = ({
       eventCapacity: 0,
       dateString: "",
       timeString: "",
-      currentDate: new Date(new Date().getTime() - 60 * 60 * 1000 * 6)
-        .toISOString()
-        .split("T")[0],
-      currentTime: new Date(new Date().getTime() - 60 * 60 * 1000 * 6)
+      currentDate: new Date(new Date().getTime() - CST_OFFSET_MS).toISOString().split("T")[0],
+      currentTime: new Date(new Date().getTime() - CST_OFFSET_MS)
         .toISOString()
         .split("T")[1]
         .substring(0, 5),
@@ -89,9 +91,7 @@ const AddEventModal = ({
     }
 
     //create event based on form input
-    const eventDateTime = new Date(
-      `${formData.dateString} ${formData.timeString}`,
-    );
+    const eventDateTime = new Date(`${formData.dateString} ${formData.timeString}`);
     const dateTimeString = eventDateTime.toUTCString();
     const newEvent = {
       name: formData.eventName,
@@ -138,7 +138,6 @@ const AddEventModal = ({
         //close modal
         handleClose();
       } catch (error) {
-        console.log(error);
         setSubmissionStatus(0);
       }
     } else {
@@ -164,17 +163,8 @@ const AddEventModal = ({
         <Modal.Title>Create an event</Modal.Title>
       </Modal.Header>
       <Modal.Body>
-        <Form
-          noValidate
-          validated={validated}
-          onSubmit={createEvent}
-          id="create-event-form"
-        >
-          <Form.Group
-            data-cy="event-name"
-            className="mb-3"
-            controlId="event-name"
-          >
+        <Form noValidate validated={validated} onSubmit={createEvent} id="create-event-form">
+          <Form.Group data-cy="event-name" className="mb-3" controlId="event-name">
             <Form.Label>Event Name</Form.Label>
             <Form.Control
               type="text"
@@ -214,9 +204,7 @@ const AddEventModal = ({
               required
               autoFocus
             />
-            <Form.Control.Feedback type="invalid">
-              Please provide a location.
-            </Form.Control.Feedback>
+            <Form.Control.Feedback type="invalid">Please provide a location.</Form.Control.Feedback>
           </Form.Group>
 
           <Form.Group className="mb-3" controlId="event-capacity">
@@ -224,7 +212,7 @@ const AddEventModal = ({
             <Form.Control
               type="number"
               min="1"
-              max="100"
+              max={MAX_CAPACITY}
               step="1"
               name="eventCapacity"
               value={formData.eventCapacity}
@@ -260,11 +248,7 @@ const AddEventModal = ({
               name="timeString"
               onChange={handleChange}
               value={formData.timeString}
-              min={
-                formData.dateString === formData.currentDate
-                  ? formData.currentTime
-                  : "00:00"
-              }
+              min={formData.dateString === formData.currentDate ? formData.currentTime : "00:00"}
               autoFocus
               required
             />
@@ -277,8 +261,8 @@ const AddEventModal = ({
             <Form.Label>Duration (hour)</Form.Label>
             <Form.Control
               type="number"
-              min="1"
-              max="24"
+              min={MIN_DURATION_HOURS}
+              max={MAX_DURATION_HOURS}
               step="0.1"
               name="eventDuration"
               value={formData.eventDuration}
@@ -311,20 +295,11 @@ const AddEventModal = ({
 
           <Form.Group className="mb-3" controlId="upload-image">
             <Form.Label>Upload Cover Image (Optional)</Form.Label>
-            <Form.Control
-              type="file"
-              name="imageFile"
-              accept="image/*"
-              disabled
-            />
-            <Form.Text className="text-muted">
-              Image upload is disabled in this demo.
-            </Form.Text>
+            <Form.Control type="file" name="imageFile" accept="image/*" disabled />
+            <Form.Text className="text-muted">Image upload is disabled in this demo.</Form.Text>
           </Form.Group>
 
-          <div className="submission-status">
-            {submissionStatus === 1 && creatingEventElement}
-          </div>
+          <div className="submission-status">{submissionStatus === 1 && creatingEventElement}</div>
         </Form>
       </Modal.Body>
       <Modal.Footer>

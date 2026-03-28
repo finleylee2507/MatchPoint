@@ -1,7 +1,5 @@
-// Event Card
-import React, { useEffect, useState } from "react";
+import React, { useMemo } from "react";
 import { Button, Card, Col, Row } from "react-bootstrap";
-import "./EventCard.css";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
   faAward,
@@ -10,71 +8,37 @@ import {
   faPeopleGroup,
   faUserPlus,
 } from "@fortawesome/free-solid-svg-icons";
+
+import { calculateDateObjects } from "../../utilities/dateTime";
+import { TIMEZONE, MAX_PARTICIPANT_AVATARS } from "../../constants";
 import ellipsis from "../../assets/ellipsis.jpg";
 import defaultCover from "../../assets/MatchPoint.png";
+import "./EventCard.css";
 
 const EventCard = ({
-  openModal,
   cardData,
-  openDeleteEventModal,
-  handleSetEventToDelete,
-  handleSetEventToEdit,
-  openEditEventModal,
   user,
   allUsers,
-  handleJoin,
-  handleLeave,
-  handleSetEventToShowParticipants,
-  handleShowParticipantsModal,
-  calculateDateObjects,
+  onShowDetails,
+  onJoin,
+  onLeave,
+  onDelete,
+  onEdit,
+  onShowParticipants,
 }) => {
-  const {
-    name,
-    location,
-    maxCap,
-    imgSrc: rawImgSrc,
-    participants,
-    owner,
-  } = cardData;
-  const imgSrc =
-    !rawImgSrc || rawImgSrc === "default" ? defaultCover : rawImgSrc;
-  const [currStartDate, setCurrStartDate] = useState(null);
-  const [currEndDate, setCurrEndDate] = useState(null);
-  const [participantsToShow, setParticipantsToShow] = useState([]);
-  useEffect(() => {
-    if (cardData && allUsers) {
-      let tempList = [];
-      for (let i = 0; i < Math.min(5, cardData.participants.length); i++) {
-        tempList.push({
-          photoURL: allUsers[cardData.participants[i]].photoURL,
-          displayName: allUsers[cardData.participants[i]].displayName,
-        });
-      }
-      setParticipantsToShow(tempList);
-      let [startDate, endDate] = calculateDateObjects(cardData);
-      setCurrStartDate(startDate);
-      setCurrEndDate(endDate);
-    }
-  }, [cardData]);
-  const handleDelete = () => {
-    //pass to-be-deleted event to the parent component
-    handleSetEventToDelete(cardData);
+  const { name, location, maxCap, imgSrc: rawImgSrc, participants, owner } = cardData;
 
-    //show modal
-    openDeleteEventModal();
-  };
+  const imgSrc = !rawImgSrc || rawImgSrc === "default" ? defaultCover : rawImgSrc;
 
-  const handleEdit = () => {
-    //pass to-be-updated event to the parent component
-    handleSetEventToEdit(cardData);
+  const [startDate, endDate] = useMemo(() => calculateDateObjects(cardData), [cardData]);
 
-    //open modal
-    openEditEventModal();
-  };
-
-  const handleJoinEvent = () => {
-    handleJoin(cardData);
-  };
+  const participantsToShow = useMemo(() => {
+    if (!cardData || !allUsers) return [];
+    return cardData.participants.slice(0, MAX_PARTICIPANT_AVATARS).map((id) => ({
+      photoURL: allUsers[id].photoURL,
+      displayName: allUsers[id].displayName,
+    }));
+  }, [cardData, allUsers]);
 
   return (
     <Card className="card">
@@ -86,29 +50,29 @@ const EventCard = ({
           <Col className="card-top-detail-container">
             <Card.Title className="title">{name}</Card.Title>
             <h2 className="date-time">
-              {currStartDate &&
-                currStartDate.toLocaleString("en-US", {
+              {startDate &&
+                startDate.toLocaleString("en-US", {
                   month: "short",
                   day: "numeric",
                   hour: "numeric",
                   minute: "numeric",
                   hour12: false,
-                  timeZone: "CST",
+                  timeZone: TIMEZONE,
                 })}{" "}
               —{" "}
-              {currEndDate &&
-                currEndDate.toLocaleString("en-US", {
+              {endDate &&
+                endDate.toLocaleString("en-US", {
                   month: "short",
                   day: "numeric",
                   hour: "numeric",
                   minute: "numeric",
                   hour12: false,
-                  timeZone: "CST",
+                  timeZone: TIMEZONE,
                 })}
             </h2>
 
             <div className="organizer-inline">
-              {allUsers && allUsers[owner] && allUsers[owner].photoURL && (
+              {allUsers?.[owner]?.photoURL && (
                 <img
                   className="owner-profile-image"
                   src={allUsers[owner].photoURL}
@@ -117,38 +81,29 @@ const EventCard = ({
               )}
               <div>
                 <span className="organizer-label">Organized by</span>
-                <span className="organizer-name">
-                  {allUsers[owner].displayName}
-                </span>
+                <span className="organizer-name">{allUsers[owner].displayName}</span>
               </div>
             </div>
 
             <div className="location">
-              <FontAwesomeIcon
-                className="icon-width"
-                icon={faLocationDot}
-              ></FontAwesomeIcon>
+              <FontAwesomeIcon className="icon-width" icon={faLocationDot} />
               <a
-                href={`https://maps.google.com/?q=${cardData.location}`}
+                href={`https://maps.google.com/?q=${location}`}
                 className="subheader"
                 target="_blank"
+                rel="noopener noreferrer"
               >
                 {" "}
-                {cardData.location}
+                {location}
               </a>
             </div>
 
             <div className="see-more" data-testid="see-event-details">
-              <FontAwesomeIcon
-                className="icon-width"
-                icon={faCircleInfo}
-              ></FontAwesomeIcon>
+              <FontAwesomeIcon className="icon-width" icon={faCircleInfo} />
               <a
                 className="subheader"
                 data-cy="see-event-details"
-                onClick={() => {
-                  openModal(cardData);
-                }}
+                onClick={() => onShowDetails(cardData)}
               >
                 See Event Details
               </a>
@@ -156,16 +111,13 @@ const EventCard = ({
           </Col>
         </Row>
 
-        <hr className="solid"></hr>
+        <hr className="solid" />
         <Row className="card-middle">
           <Col>
             <h3 className="details-header">Event Size</h3>
             <div className="details">
               <div className="left">
-                <FontAwesomeIcon
-                  className="icon-width"
-                  icon={faPeopleGroup}
-                ></FontAwesomeIcon>
+                <FontAwesomeIcon className="icon-width" icon={faPeopleGroup} />
               </div>
               <div className="right">
                 <h3 className="details-text">{maxCap}</h3>
@@ -176,10 +128,7 @@ const EventCard = ({
             <h3 className="details-header">Spots Available</h3>
             <div className="details">
               <div className="left">
-                <FontAwesomeIcon
-                  className="icon-width"
-                  icon={faUserPlus}
-                ></FontAwesomeIcon>
+                <FontAwesomeIcon className="icon-width" icon={faUserPlus} />
               </div>
               <div className="right">
                 <h3 className="details-text">{maxCap - participants.length}</h3>
@@ -190,10 +139,7 @@ const EventCard = ({
             <h3 className="details-header">Experience Level</h3>
             <div className="details">
               <div className="left">
-                <FontAwesomeIcon
-                  className="icon-width"
-                  icon={faAward}
-                ></FontAwesomeIcon>
+                <FontAwesomeIcon className="icon-width" icon={faAward} />
               </div>
               <div className="right">
                 <h3 className="details-text">{cardData.skillLevel}</h3>
@@ -201,57 +147,44 @@ const EventCard = ({
             </div>
           </Col>
         </Row>
-        <hr className="solid"></hr>
+        <hr className="solid" />
+
         <div className="participant-list-section">
           <h3 className="participant-title">Participants:</h3>
           <div>
-            <p
-              className="participant-list-container"
-              onClick={() => {
-                handleShowParticipantsModal();
-                handleSetEventToShowParticipants(cardData);
-              }}
-            >
-              {participantsToShow.map((participant) => {
-                let photoURL = participant.photoURL;
-                let displayName = participant.displayName;
-                return (
-                  <img
-                    className="participant-profile-image"
-                    src={photoURL}
-                    alt={displayName}
-                    title={displayName}
-                    key={participantsToShow.indexOf(participant)}
-                  />
-                );
-              })}
-              {cardData.participants.length > 5 && (
+            <p className="participant-list-container" onClick={() => onShowParticipants(cardData)}>
+              {participantsToShow.map((participant, index) => (
                 <img
                   className="participant-profile-image"
-                  src={ellipsis}
-                  title="more"
+                  src={participant.photoURL}
+                  alt={participant.displayName}
+                  title={participant.displayName}
+                  key={index}
                 />
+              ))}
+              {cardData.participants.length > MAX_PARTICIPANT_AVATARS && (
+                <img className="participant-profile-image" src={ellipsis} title="more" />
               )}
             </p>
           </div>
         </div>
+
         <div className="card-footer">
-          {cardData.owner !== user.uid &&
-            !cardData.participants.includes(user.uid) && (
-              <Button
-                className="event-card-button join-event-button"
-                data-testid="join-event"
-                onClick={handleJoinEvent}
-                variant="primary"
-                size="lg"
-              >
-                Join Event
-              </Button>
-            )}
+          {owner !== user.uid && !participants.includes(user.uid) && (
+            <Button
+              className="event-card-button join-event-button"
+              data-testid="join-event"
+              onClick={() => onJoin(cardData)}
+              variant="primary"
+              size="lg"
+            >
+              Join Event
+            </Button>
+          )}
 
           {owner === user.uid && (
             <Button
-              onClick={handleEdit}
+              onClick={() => onEdit(cardData)}
               variant="warning"
               size="lg"
               className="event-card-button edit-event-button"
@@ -263,7 +196,7 @@ const EventCard = ({
           {owner === user.uid && (
             <div data-cy="delete-event-button">
               <Button
-                onClick={handleDelete}
+                onClick={() => onDelete(cardData)}
                 variant="danger"
                 size="lg"
                 className="event-card-button delete-event-button"
@@ -273,19 +206,16 @@ const EventCard = ({
             </div>
           )}
 
-          {cardData.participants.includes(user.uid) &&
-            cardData.owner !== user.uid && (
-              <Button
-                size="lg"
-                data-testid="leave-event"
-                className="event-card-button leave-event-button"
-                onClick={() => {
-                  handleLeave(cardData);
-                }}
-              >
-                Leave Event
-              </Button>
-            )}
+          {participants.includes(user.uid) && owner !== user.uid && (
+            <Button
+              size="lg"
+              data-testid="leave-event"
+              className="event-card-button leave-event-button"
+              onClick={() => onLeave(cardData)}
+            >
+              Leave Event
+            </Button>
+          )}
         </div>
       </Col>
     </Card>
