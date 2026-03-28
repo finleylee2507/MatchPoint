@@ -1,331 +1,345 @@
 .event-image {
-    width: 10vw;
-    height: 10vw;
-    border-radius: 50%;
+  width: 90px;
+  height: 90px;
+  border-radius: 50%;
 
-    /*adpative image position*/
-    object-fit: cover;
+  /*adpative image position*/
+  object-fit: cover;
 }
 
 .owner-profile-image {
-    width: 5vw;
-    height: 5vw;
-    border-radius: 50%;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
 
-    /*adpative image position*/
-    object-fit: cover;
+  /*adpative image position*/
+  object-fit: cover;
 }
 
 .card {
-    width: 85vw;
-    margin-top: 20px;
-    box-shadow: 0 4px 8px 0 rgba(0, 0, 0, 0.2), 0 6px 20px 0 rgba(0, 0, 0, 0.19);
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  box-shadow:
+    0 4px 8px 0 rgba(0, 0, 0, 0.2),
+    0 6px 20px 0 rgba(0, 0, 0, 0.19);
 }
 
-
-.see-more-button {
-    margin-top: 20px;
-}
-
-.circular-image-wrapper {
-    display: flex !important;
-    justify-content: center !important;
-    align-items: center !important;
-}
-
-.card-body {
-    padding: 10px 0px 10px 0px !important;
-}
-
-.title {
-    font-size: 3vw !important;
-    color: #5f4bc4;
-}
-
-
-hr.solid {
-    border-top: 3px solid #bbb;
-    margin: 0 auto;
-}
-
-.card-top {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 2vw;
-}
-
-.date-time {
-    font-size: 1.8vw !important;
-    color: gray !important;
-}
-
-.subheader {
-    font-size: 1.5vw !important;
-    color: black !important;
-    margin-bottom: 0px;
-    cursor: pointer;
-}
-
-.participant-title {
-    font-size: 1.1vw;
-}
-
-.participant-profile-image {
-    width: 3vw;
-    height: 3vw;
-    border-radius: 50%;
-
-    /*adpative image position*/
-    object-fit: cover;
-}
-
-.participant-list-section {
-    margin-top: 0.9rem;
-    display: flex;
-    flex-direction: column;
-    justify-content: start;
-    margin-left: 3rem;
-}
-
-.participant-list-container {
-    display: flex;
-    gap: 10px;
-    cursor: pointer;
-}
-
-.details {
-    display: flex;
-    align-items: center;
-}
-
-.left {
-    padding-right: 0.2vw;
-    align-items: center;
-}
-
-.right {
-    align-items: center;
-}
-
-.details-text {
-    font-size: 2vw;
-    margin-bottom: 0px;
-    color: #5f4bc4;
-}
-
-.card-middle {
-    padding-top: 1vw;
-    padding-bottom: 1vw;
-    padding-left: 3vw;
-    padding-right: 3vw;
-}
-
-.details-header {
-    font-size: 1.2vw;
-}
-
-.footer-padding {
-    padding: 1vw;
-}
-
-.location {
-    color: black;
-}
-
-.icon-width {
-    padding-right: 0.7em;
-    font-size: 1.3em;
+.card > .col {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
 }
 
 .card-footer {
-    display: flex;
-    justify-content: end;
-    gap: 1.5rem;
+  display: flex;
+  justify-content: end;
+  gap: 1.5rem;
+  margin-top: auto;
+}
+
+.see-more-button {
+  margin-top: 20px;
+}
+
+.circular-image-wrapper {
+  display: flex !important;
+  justify-content: center !important;
+  align-items: center !important;
+}
+
+.card-body {
+  padding: 10px 0px 10px 0px !important;
+}
+
+.title {
+  font-size: 1.5rem !important;
+  color: #5f4bc4;
+  line-height: 1.25;
+  word-break: break-word;
+}
+
+hr.solid {
+  border-top: 3px solid #bbb;
+  margin: 0 auto;
+}
+
+.card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1rem;
+}
+
+.date-time {
+  font-size: 0.95rem !important;
+  color: gray !important;
+}
+
+.organizer-inline {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0.4rem 0;
+}
+
+.organizer-label {
+  font-size: 0.85rem;
+  color: gray;
+  display: block;
+}
+
+.organizer-name {
+  font-size: 1rem;
+  color: #5f4bc4;
+  font-weight: 600;
+}
+
+.subheader {
+  font-size: 0.9rem !important;
+  color: black !important;
+  margin-bottom: 0px;
+  cursor: pointer;
+}
+
+.participant-title {
+  font-size: 0.85rem;
+}
+
+.participant-profile-image {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+
+  /*adpative image position*/
+  object-fit: cover;
+}
+
+.participant-list-section {
+  margin-top: 0.9rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: start;
+  margin-left: 3rem;
+}
+
+.participant-list-container {
+  display: flex;
+  gap: 10px;
+  cursor: pointer;
+}
+
+.details {
+  display: flex;
+  align-items: center;
+}
+
+.left {
+  padding-right: 0.2vw;
+  align-items: center;
+}
+
+.right {
+  align-items: center;
+}
+
+.details-text {
+  font-size: 1.1rem;
+  margin-bottom: 0px;
+  color: #5f4bc4;
+}
+
+.card-middle {
+  padding: 0.75rem 1.5rem;
+}
+
+.details-header {
+  font-size: 0.85rem;
+}
+
+.footer-padding {
+  padding: 0.5rem;
+}
+
+.location {
+  color: black;
+}
+
+.icon-width {
+  padding-right: 0.7em;
+  font-size: 1.3em;
 }
 
 .event-card-button {
-    border-radius: 30px !important;
-    font-size: 20px !important;
-    width: 9.5rem !important;
+  border-radius: 30px !important;
+  font-size: 15px !important;
+  width: auto !important;
+  padding: 6px 18px !important;
 }
 
 .edit-event-button {
-    background-color: white !important;
-    color: #1CA127 !important;
-    border: 2px solid #1CA127 !important;
+  background-color: white !important;
+  color: #1ca127 !important;
+  border: 2px solid #1ca127 !important;
 }
 
 .delete-event-button {
-    background-color: white !important;
-    color: #dc3545 !important;
-    border: 2px solid #dc3545 !important;
+  background-color: white !important;
+  color: #dc3545 !important;
+  border: 2px solid #dc3545 !important;
 }
 
-.join-event-button, .leave-event-button {
-    background-color: white !important;
-    color: #271ca1 !important;
-    border: 2px solid #271ca1 !important;
+.join-event-button,
+.leave-event-button {
+  background-color: white !important;
+  color: #271ca1 !important;
+  border: 2px solid #271ca1 !important;
 }
 
 .edit-event-button:hover {
-    background-color: #1CA127 !important;
-    color: white !important;
-    border-color: white !important;
+  background-color: #1ca127 !important;
+  color: white !important;
+  border-color: white !important;
 }
 
 .delete-event-button:hover {
-    background-color: #dc3545 !important;
-    color: white !important;
-    border-color: white !important;
+  background-color: #dc3545 !important;
+  color: white !important;
+  border-color: white !important;
 }
 
-.join-event-button:hover, .leave-event-button:hover {
-    background-color: #271ca1 !important;
-    border-color: white !important;
-    color: white !important;
+.join-event-button:hover,
+.leave-event-button:hover {
+  background-color: #271ca1 !important;
+  border-color: white !important;
+  color: white !important;
 }
 
-@media screen and (max-width: 900px) and (min-width: 550px) {
-    .title {
-        font-size: 25px !important;
-    }
+@media screen and (max-width: 900px) and (min-width: 768px) {
+  .title {
+    font-size: 25px !important;
+  }
 
-    .date-time {
-        font-size: 15px !important;
-    }
+  .date-time {
+    font-size: 15px !important;
+  }
 
-    .icon-width, .subheader {
-        font-size: 15px !important;
-    }
+  .icon-width,
+  .subheader {
+    font-size: 15px !important;
+  }
 
-    .owner-profile-image {
-        width: 30px;
-        height: auto;
-    }
+  .owner-profile-image {
+    width: 30px;
+    height: auto;
+  }
 
-    .details-text {
-        font-size: 15px;
-    }
+  .details-text {
+    font-size: 15px;
+  }
 
-    .participant-title {
-        font-size: 13px;
-    }
+  .participant-title {
+    font-size: 13px;
+  }
 
-    .participant-profile-image {
-        width: 25px;
-        height: auto;
+  .participant-profile-image {
+    width: 25px;
+    height: auto;
+  }
 
-    }
+  .participant-list-container {
+    gap: 5px;
+  }
 
-    .participant-list-container {
-        gap: 5px;
-    }
+  .details-header {
+    font-size: 12px;
+  }
 
-    .details-header {
-        font-size: 12px;
-    }
+  .participant-list-section {
+    margin-left: 1rem;
+  }
 
-    .participant-list-section {
-        margin-left: 1rem;
-    }
-
-    .event-card-button {
-        border-radius: 30px !important;
-        font-size: 16px !important;
-        width: 7rem !important;
-        padding: 3px 3px !important;
-    }
+  .event-card-button {
+    border-radius: 30px !important;
+    font-size: 16px !important;
+    width: 7rem !important;
+    padding: 3px 3px !important;
+  }
 }
 
-@media screen and (max-width: 617px) {
-    .event-image {
-        width: 15vw;
-        height: 15vw;
-        border-radius: 50%;
-    }
+@media screen and (max-width: 767px) {
+  .event-image {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+  }
 
-    .title {
-        font-size: 28px !important;
-    }
+  .title {
+    font-size: 1.4rem !important;
+  }
 
-    .date-time {
-        font-size: 18px !important;
-    }
+  .date-time {
+    font-size: 0.95rem !important;
+  }
 
-    .icon-width, .subheader {
-        font-size: 16px !important;
-    }
+  .icon-width,
+  .subheader {
+    font-size: 0.95rem !important;
+  }
 
-    .owner-profile-image {
-        width: 30px;
-        height: auto;
-    }
+  .owner-profile-image {
+    width: 40px;
+    height: 40px;
+  }
 
-    .details-text {
-        font-size: 15px;
-    }
+  .organizer-inline {
+    justify-content: center;
+  }
 
-    .participant-title {
-        font-size: 13px;
-    }
+  .organizer-label {
+    font-size: 0.8rem;
+  }
 
-    .participant-profile-image {
-        width: 25px;
-        height: auto;
+  .organizer-name {
+    font-size: 0.95rem;
+  }
 
-    }
+  .details-text {
+    font-size: 0.95rem;
+  }
 
-    .participant-list-container {
-        gap: 5px
-    }
+  .details-header {
+    font-size: 0.8rem;
+  }
 
-    .card-top-detail-container {
-        text-align: center;
-    }
+  .participant-title {
+    font-size: 0.85rem;
+  }
 
-    .details-header {
-        font-size: 12px;
-    }
+  .participant-profile-image {
+    width: 28px;
+    height: 28px;
+  }
 
-    .participant-list-section {
-        margin-left: 1rem;
-    }
+  .participant-list-container {
+    gap: 8px;
+  }
 
-    .card-footer {
-        flex-wrap: wrap;
-        gap: 0.5rem;
-    }
+  .card-top-detail-container {
+    text-align: center;
+  }
 
-    .event-card-button {
-        flex-basis: 100%;
-    }
+  .participant-list-section {
+    margin-left: 1rem;
+  }
+
+  .card-footer {
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .event-card-button {
+    width: 100% !important;
+    font-size: 15px !important;
+  }
 }
-
-@media screen and (max-width: 570px) {
-
-    .event-image {
-        width: 20vw;
-        height: 20vw;
-        border-radius: 50%;
-    }
-
-    .details-header {
-        font-size: 11px;
-    }
-
-    .icon-width {
-        width: 15px;
-    }
-
-    .details-text {
-        font-size: 11px;
-    }
-
-    .event-card-button {
-        font-size: 15px !important;
-        font-weight: 500 !important;
-    }
-
-}
-
