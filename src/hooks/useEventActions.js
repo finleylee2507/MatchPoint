@@ -1,18 +1,15 @@
 import { useCallback } from "react";
 import { toast } from "react-toastify";
-import { deleteFile } from "../utils/firebase";
+import { deleteFile, getEventDateRange } from "../utils";
 import {
   deleteEvent,
   removeEventFromUsers,
   updateEventParticipation,
   updateEvent,
-} from "../services/eventService";
-import {
   notifyEventDeletion,
   generateMessageKey,
   sendJoinLeaveNotification,
-} from "../services/messageService";
-import { getEventDateRange } from "../utils/dateTime";
+} from "../services";
 import { DEFAULT_COVER } from "../constants";
 
 export const useEventActions = ({ user, allUsers, eventData }) => {
@@ -50,7 +47,9 @@ export const useEventActions = ({ user, allUsers, eventData }) => {
           conflictingEventName,
           actionItem: "join",
         });
-        if (!shouldJoin) return;
+        if (!shouldJoin) {
+          return;
+        }
       }
 
       const ueid = data.id;

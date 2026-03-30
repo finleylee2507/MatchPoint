@@ -3,10 +3,9 @@ import Tab from "react-bootstrap/Tab";
 import Tabs from "react-bootstrap/Tabs";
 import { ToastContainer } from "react-toastify";
 
-import { useAuth, useData } from "../../contexts/AppContext";
-import UserAvatar from "./UserAvatar";
-import UserEventList from "./UserEventList";
-import no_events from "../../assets/no_event.png";
+import { useAuth, useData } from "../contexts";
+import { UserAvatar, UserEventList } from "../components/user";
+import no_events from "../assets/no_event.png";
 import "./Profile.css";
 
 const Profile = () => {

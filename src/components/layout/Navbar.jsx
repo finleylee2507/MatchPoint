@@ -1,8 +1,8 @@
 import React from "react";
 import { Container, Nav, Navbar, Offcanvas } from "react-bootstrap";
 import { NavLink, useNavigate } from "react-router-dom";
-import { signOut } from "../../utils/firebase";
-import { useAuth, useData } from "../../contexts/AppContext";
+import { signOut } from "../../utils";
+import { useAuth, useData } from "../../contexts";
 import "./Navbar.css";
 
 const SignOutButton = () => {

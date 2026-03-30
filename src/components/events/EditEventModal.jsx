@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { Button, Form, Modal, Spinner } from "react-bootstrap";
-import { parseDateTimeString } from "../../utils/dateTime";
+import { parseDateTimeString } from "../../utils";
 import {
   CST_OFFSET_MS,
   MAX_CAPACITY,

@@ -1,4 +1,4 @@
-import { dbSet, dbUpdate, dbRemove, dbPush } from "../utils/firebase";
+import { dbSet, dbUpdate, dbRemove, dbPush } from "../utils";
 
 /** Generates a unique Firebase key for a new event. */
 export const generateEventKey = () => dbPush("events");

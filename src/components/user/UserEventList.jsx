@@ -1,9 +1,8 @@
 import React from "react";
 import { Container, create } from "react-modal-promise";
 
-import { useAuth, useData } from "../../contexts/AppContext";
-import { useEventActions } from "../../hooks/useEventActions";
-import { useModalState } from "../../hooks/useModalState";
+import { useAuth, useData } from "../../contexts";
+import { useEventActions, useModalState } from "../../hooks";
 import UserEventCard from "./UserEventCard";
 import ParticipantsModal from "../events/ParticipantsModal";
 import DeleteEventModal from "../events/DeleteEventModal";

@@ -1,4 +1,4 @@
-import { dbSet } from "../utils/firebase";
+import { dbSet } from "../utils";
 
 export const addNewUser = (newUser, uid) => {
   dbSet("users/" + uid, newUser);

@@ -1,21 +1,21 @@
 // Landing Page
 
-import { signInWithGoogle } from "../../utils/firebase";
-import { addNewUser } from "../../services/userService";
-import { useAuth, useData } from "../../contexts/AppContext";
+import { signInWithGoogle } from "../utils";
+import { addNewUser } from "../services";
+import { useAuth, useData } from "../contexts";
 import { Button } from "react-bootstrap";
 import { Navigate } from "react-router-dom";
 import "./Landing.css";
 import Image from "react-bootstrap/Image";
-import img1 from "../../assets/1.png";
-import img2 from "../../assets/2.png";
-import img3 from "../../assets/3.png";
-import img4 from "../../assets/4.png";
-import img5 from "../../assets/5.png";
-import img6 from "../../assets/6.png";
-import img7 from "../../assets/7.png";
-import img8 from "../../assets/8.png";
-import logo from "../../assets/MatchPoint-1.gif";
+import img1 from "../assets/1.png";
+import img2 from "../assets/2.png";
+import img3 from "../assets/3.png";
+import img4 from "../assets/4.png";
+import img5 from "../assets/5.png";
+import img6 from "../assets/6.png";
+import img7 from "../assets/7.png";
+import img8 from "../assets/8.png";
+import logo from "../assets/MatchPoint-1.gif";
 import { FcGoogle } from "react-icons/fc";
 import React from "react";
 

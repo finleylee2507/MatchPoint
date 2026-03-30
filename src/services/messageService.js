@@ -1,4 +1,4 @@
-import { dbSet, dbUpdate, dbPush } from "../utils/firebase";
+import { dbSet, dbUpdate, dbPush } from "../utils";
 
 /** Generates a unique Firebase key for a new message. */
 export const generateMessageKey = () => dbPush("messages");

@@ -6,21 +6,21 @@ import { faCalendarPlus } from "@fortawesome/free-regular-svg-icons";
 import { Container, create } from "react-modal-promise";
 import "react-toastify/dist/ReactToastify.css";
 
-import { useAuth, useData } from "../../contexts/AppContext";
-import { useEventActions } from "../../hooks/useEventActions";
-import { useModalState } from "../../hooks/useModalState";
-import { addNewEvent, generateEventKey } from "../../services/eventService";
-import { createEventMessage, generateMessageKey } from "../../services/messageService";
-import { DEFAULT_COVER, MAX_EVENTS_PER_USER } from "../../constants";
+import { useAuth, useData } from "../contexts";
+import { useEventActions, useModalState } from "../hooks";
+import { addNewEvent, generateEventKey, createEventMessage, generateMessageKey } from "../services";
+import { DEFAULT_COVER, MAX_EVENTS_PER_USER } from "../constants";
 
-import EventCard from "./EventCard";
-import EventModal from "./EventModal";
-import AddEventModal from "./AddEventModal";
-import DeleteEventModal from "./DeleteEventModal";
-import EditEventModal from "./EditEventModal";
-import ParticipantsModal from "./ParticipantsModal";
-import JoinCreateConfirmationModal from "./JoinCreateConfirmationModal";
-import no_events from "../../assets/no_event.png";
+import {
+  EventCard,
+  EventModal,
+  AddEventModal,
+  DeleteEventModal,
+  EditEventModal,
+  ParticipantsModal,
+  JoinCreateConfirmationModal,
+} from "../components/events";
+import no_events from "../assets/no_event.png";
 import "./EventList.css";
 
 const EventList = () => {
@@ -58,9 +58,13 @@ const EventList = () => {
   const confirmationModal = create(JoinCreateConfirmationModal);
 
   const events = useMemo(() => {
-    if (!eventData) return [];
+    if (!eventData) {
+      return [];
+    }
     const allEvents = Object.values(eventData);
-    if (!searchFilter.trim()) return allEvents;
+    if (!searchFilter.trim()) {
+      return allEvents;
+    }
     const searchTerms = searchFilter.split(" ").map((word) => word.toLowerCase());
     return allEvents.filter((event) => {
       const eventName = event.name.toLowerCase();

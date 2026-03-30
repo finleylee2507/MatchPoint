@@ -3,10 +3,9 @@ import Tabs from "react-bootstrap/Tabs";
 import Tab from "react-bootstrap/Tab";
 import { toast, ToastContainer } from "react-toastify";
 
-import { useAuth, useData } from "../../contexts/AppContext";
-import Message from "./Message.jsx";
-import MessageModal from "./MessageModal";
-import no_events from "../../assets/no_event.png";
+import { useAuth, useData } from "../contexts";
+import { Message, MessageModal } from "../components/messages";
+import no_events from "../assets/no_event.png";
 import "./MessageList.css";
 
 const MessageList = () => {

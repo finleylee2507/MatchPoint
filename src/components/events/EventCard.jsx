@@ -9,7 +9,7 @@ import {
   faUserPlus,
 } from "@fortawesome/free-solid-svg-icons";
 
-import { getEventDateRange } from "../../utils/dateTime";
+import { getEventDateRange } from "../../utils";
 import { TIMEZONE, MAX_PARTICIPANT_AVATARS } from "../../constants";
 import ellipsis from "../../assets/ellipsis.jpg";
 import defaultCover from "../../assets/MatchPoint.png";
@@ -38,7 +38,9 @@ const EventCard = ({
   const [startDate, endDate] = useMemo(() => getEventDateRange(cardData), [cardData]);
 
   const participantsToShow = useMemo(() => {
-    if (!cardData || !allUsers) return [];
+    if (!cardData || !allUsers) {
+      return [];
+    }
     return cardData.participants.slice(0, MAX_PARTICIPANT_AVATARS).map((id) => ({
       photoURL: allUsers[id].photoURL,
       displayName: allUsers[id].displayName,

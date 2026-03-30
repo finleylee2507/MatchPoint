@@ -1,7 +1,7 @@
 import React, { useMemo } from "react";
 import { Button, Card, Row } from "react-bootstrap";
 
-import { getEventDateRange } from "../../utils/dateTime";
+import { getEventDateRange } from "../../utils";
 import { TIMEZONE, MAX_PARTICIPANT_AVATARS } from "../../constants";
 import ellipsis from "../../assets/ellipsis.jpg";
 import "./UserEventCard.css";
@@ -21,7 +21,9 @@ const UserEventCard = ({
   const [startDate] = useMemo(() => (event ? getEventDateRange(event) : [null, null]), [event]);
 
   const participantsToShow = useMemo(() => {
-    if (!event || !allUsers) return [];
+    if (!event || !allUsers) {
+      return [];
+    }
     return event.participants.slice(0, MAX_PARTICIPANT_AVATARS).map((id) => ({
       photoURL: allUsers[id].photoURL,
       displayName: allUsers[id].displayName,

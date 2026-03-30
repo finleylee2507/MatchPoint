@@ -1,10 +1,10 @@
 import React, { useMemo } from "react";
 import "./Message.css";
-import { updateMessageReadStatus } from "../../services/messageService";
+import { updateMessageReadStatus } from "../../services";
 import { faTrashCan } from "@fortawesome/free-regular-svg-icons";
 import { faCircle } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { parseDateTimeString } from "../../utils/dateTime";
+import { parseDateTimeString } from "../../utils";
 
 const Message = ({
   message,
@@ -16,7 +16,9 @@ const Message = ({
   displayDeletedMesasge,
 }) => {
   const dateTimeObject = useMemo(() => {
-    if (!message || message.timeStamp === "undated") return null;
+    if (!message || message.timeStamp === "undated") {
+      return null;
+    }
     return parseDateTimeString(message.timeStamp);
   }, [message]);
 
