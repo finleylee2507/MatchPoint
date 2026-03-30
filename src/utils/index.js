@@ -1,6 +1,7 @@
 export { parseDateTimeString, getEventDateRange } from "./dateTime";
 export {
   signInWithGoogle,
+  signInWithGitHub,
   signOut,
   useAuthState,
   useDbData,

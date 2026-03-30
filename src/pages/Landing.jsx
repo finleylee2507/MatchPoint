@@ -1,6 +1,6 @@
 // Landing Page
 
-import { signInWithGoogle } from "../utils";
+import { signInWithGoogle, signInWithGitHub } from "../utils";
 import { addNewUser } from "../services";
 import { useAuth, useData } from "../contexts";
 import { Button } from "react-bootstrap";
@@ -17,19 +17,30 @@ import img7 from "../assets/7.png";
 import img8 from "../assets/8.png";
 import logo from "../assets/MatchPoint-1.gif";
 import { FcGoogle } from "react-icons/fc";
+import { FaGithub } from "react-icons/fa";
 import React from "react";
 
-const SignInButton = () => (
+const SignInButtons = () => (
   <div className="sign-in-btn-container">
     <Button
       variant="light"
       className="sign-in-button"
       size="lg"
-      aria-label="Sign in with google"
+      aria-label="Sign in with Google"
       onClick={signInWithGoogle}
     >
       <FcGoogle className="google-icon" />
       <span>Sign in with Google</span>
+    </Button>
+    <Button
+      variant="dark"
+      className="sign-in-button"
+      size="lg"
+      aria-label="Sign in with GitHub"
+      onClick={signInWithGitHub}
+    >
+      <FaGithub className="google-icon" />
+      <span>Sign in with GitHub</span>
     </Button>
   </div>
 );
@@ -75,7 +86,7 @@ const Landing = () => {
         <h3 className="blurb">
           We help students create or join sporting events that pique their interests!
         </h3>
-        <SignInButton />
+        <SignInButtons />
       </div>
     </div>
   );

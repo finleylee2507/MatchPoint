@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import Tabs from "react-bootstrap/Tabs";
 import Tab from "react-bootstrap/Tab";
-import { toast, ToastContainer } from "react-toastify";
+import { toast } from "react-toastify";
 
 import { useAuth, useData } from "../contexts";
 import { Message, MessageModal } from "../components/messages";
@@ -52,7 +52,6 @@ const MessageList = () => {
 
   return (
     <div className="inbox-wrapper">
-      <ToastContainer autoClose={500} />
       <Tabs defaultActiveKey="unread" className="mb-3 message-list-tabs">
         <Tab className="message-list-tab" eventKey="unread" title="Unread">
           <div className="message-list">

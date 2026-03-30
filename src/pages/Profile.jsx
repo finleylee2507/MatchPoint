@@ -1,7 +1,6 @@
 import React from "react";
 import Tab from "react-bootstrap/Tab";
 import Tabs from "react-bootstrap/Tabs";
-import { ToastContainer } from "react-toastify";
 
 import { useAuth, useData } from "../contexts";
 import { UserAvatar, UserEventList } from "../components/user";
@@ -40,7 +39,6 @@ const Profile = () => {
         <Tab className="profile-tab-upcoming" eventKey="upcoming" title="Upcoming">
           {upcomingEvents.length === 0 ? (
             <div>
-              <ToastContainer autoClose={2000} />
               <img className="no-event-img" src={no_events} alt="no_event" />
               <p>
                 You don&apos;t have any upcoming events. Please create one, or join one from the All
@@ -49,7 +47,6 @@ const Profile = () => {
             </div>
           ) : (
             <div>
-              <ToastContainer autoClose={2000} />
               <UserEventList renderEvents={upcomingEvents} />
             </div>
           )}
@@ -57,13 +54,11 @@ const Profile = () => {
         <Tab className="profile-tab-past" eventKey="past" title="Past">
           {pastEvents.length === 0 ? (
             <div>
-              <ToastContainer autoClose={2000} />
               <img className="no-event-img" src={no_events} alt="no_event" />
               <p>You don&apos;t have any past events.</p>
             </div>
           ) : (
             <div>
-              <ToastContainer autoClose={2000} />
               <UserEventList renderEvents={pastEvents} />
             </div>
           )}

@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from "react";
-import { toast, ToastContainer } from "react-toastify";
+import { toast } from "react-toastify";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faMagnifyingGlass } from "@fortawesome/free-solid-svg-icons";
 import { faCalendarPlus } from "@fortawesome/free-regular-svg-icons";
@@ -123,7 +123,6 @@ const EventList = () => {
   if (!eventData || !user || !allUsers) {
     return (
       <div className="event-list">
-        <ToastContainer autoClose={2000} />
         <div className="event-list-tool-bar">
           <div className="search-bar-wrapper">
             <FontAwesomeIcon icon={faMagnifyingGlass} className="activity-search-bar-search-icon" />
@@ -163,7 +162,6 @@ const EventList = () => {
 
   return (
     <div className="event-list">
-      <ToastContainer autoClose={2000} />
       <div className="event-list-tool-bar">
         <div className="search-bar-wrapper">
           <FontAwesomeIcon icon={faMagnifyingGlass} className="activity-search-bar-search-icon" />
