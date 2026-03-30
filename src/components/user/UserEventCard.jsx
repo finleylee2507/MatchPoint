@@ -1,167 +1,117 @@
-// Event Card
-import {React, useEffect, useState} from "react";
-import {Button, Card, Row} from "react-bootstrap";
-import "./UserEventCard.css";
+import React, { useMemo } from "react";
+import { Button, Card, Row } from "react-bootstrap";
+
+import { getEventDateRange } from "../../utils";
+import { TIMEZONE, MAX_PARTICIPANT_AVATARS } from "../../constants";
 import ellipsis from "../../assets/ellipsis.jpg";
+import "./UserEventCard.css";
 
 const UserEventCard = ({
-                           event,
-                           allUsers,
-                           user,
-                           handleSetEventToShowParticipants,
-                           handleShowParticipantsModal,
-                           handleSetEventToDelete,
-                           openDeleteEventModal,
-                           handleSetEventToEdit,
-                           openEditEventModal,
-                           handleLeave,
-                       }) => {
-    const [currStartDate, setCurrStartDate] = useState(null);
-    const [currEndDate, setCurrEndDate] = useState(null);
-    const [participantsToShow, setParticipantsToShow] = useState([]);
-    //
-    const calculateDateObjects = (data) => {
-        //initialize target event (the one we're trying to join)
-        let eventStartDate = new Date(data.dateTimeString);
-        let eventDuration = data.duration;
-        let eventEndDate = new Date(eventStartDate);
+  event,
+  allUsers,
+  user,
+  onShowParticipants,
+  onDelete,
+  onEdit,
+  onLeave,
+}) => {
+  const isOwner = user && event.owner === user.uid;
+  const canLeave = event.participants.includes(user.uid) && !isOwner;
 
-        //get hours
-        let eventDurationHour = Math.floor(eventDuration);
-        let eventDurationMinutes = Math.round((eventDuration % 1) * 60);
+  const [startDate] = useMemo(() => (event ? getEventDateRange(event) : [null, null]), [event]);
 
-        eventEndDate.setHours(eventStartDate.getHours() + eventDurationHour);
+  const participantsToShow = useMemo(() => {
+    if (!event || !allUsers) {
+      return [];
+    }
+    return event.participants.slice(0, MAX_PARTICIPANT_AVATARS).map((id) => ({
+      photoURL: allUsers[id].photoURL,
+      displayName: allUsers[id].displayName,
+    }));
+  }, [event, allUsers]);
 
-        eventEndDate.setMinutes(eventEndDate.getMinutes() + eventDurationMinutes);
+  return (
+    <Card className="user-card">
+      <div className="card-header">
+        <Card.Title className="user-event-card-title">{event.name}</Card.Title>
+        <div className="date-location-container">
+          <p>
+            {" "}
+            {startDate &&
+              startDate.toLocaleString("en-US", {
+                month: "short",
+                day: "numeric",
+                hour: "numeric",
+                minute: "numeric",
+                hour12: true,
+                timeZone: TIMEZONE,
+              }) +
+                " - " +
+                event.location}
+          </p>
+        </div>
+        <hr className="solid" />
+        <div className="user-event-description-container">
+          <p className="user-event-card-description">{event.desc}</p>
+        </div>
+        <div className="user-event-participants-container">
+          <Row>
+            <h3 className="user-event-participant-title">Participants:</h3>
+            <p
+              className="user-event-participant-list-container"
+              onClick={() => onShowParticipants(event)}
+            >
+              {participantsToShow.map((participant, index) => (
+                <img
+                  className="user-event-participant-profile-image"
+                  src={participant.photoURL}
+                  alt={participant.displayName}
+                  title={participant.displayName}
+                  key={index}
+                />
+              ))}
+              {event.participants.length > MAX_PARTICIPANT_AVATARS && (
+                <img className="user-event-participant-profile-image" src={ellipsis} title="more" />
+              )}
+            </p>
+          </Row>
+        </div>
+      </div>
+      <div className="card-footer">
+        {isOwner && (
+          <Button
+            onClick={() => onEdit(event)}
+            variant="warning"
+            size="lg"
+            className="event-card-button edit-event-button profile-button"
+          >
+            Edit Event
+          </Button>
+        )}
 
-        return [eventStartDate, eventEndDate];
-    };
+        {isOwner && (
+          <Button
+            onClick={() => onDelete(event)}
+            variant="danger"
+            size="lg"
+            className="event-card-button delete-event-button profile-button"
+          >
+            Delete Event
+          </Button>
+        )}
 
-    useEffect(() => {
-        if (event && allUsers) {
-            let tempList = [];
-            for (let i = 0; i < Math.min(5, event.participants.length); i++) {
-                tempList.push({
-                    photoURL: allUsers[event.participants[i]].photoURL,
-                    displayName: allUsers[event.participants[i]].displayName,
-                });
-            }
-            setParticipantsToShow(tempList);
-            let [startDate, endDate] = calculateDateObjects(event);
-            setCurrStartDate(startDate);
-            setCurrEndDate(endDate);
-        }
-    }, [event]);
-    const handleDelete = () => {
-        //pass to-be-deleted event to the parent component
-        handleSetEventToDelete(event);
-
-        //show modal
-        openDeleteEventModal();
-    };
-
-    const handleEdit = () => {
-        //pass to-be-updated event to the parent component
-        handleSetEventToEdit(event);
-
-        //open modal
-        openEditEventModal();
-    };
-
-    return (
-        <Card className="user-card">
-            <div className="card-header">
-                <Card.Title className="user-event-card-title">{event.name}</Card.Title>
-                <div className="date-location-container">
-                    <p>
-                        {" "}
-                        {new Date(event.dateTimeString).toLocaleString("en-US", {
-                                month: "short",
-                                day: "numeric",
-                                hour: "numeric",
-                                minute: "numeric",
-                                hour12: true,
-                                timeZone: "CST",
-                            }) +
-                            " - " +
-                            event.location}
-                    </p>
-                </div>
-                <hr className="solid"></hr>
-                <div className="user-event-description-container">
-                    <p className="user-event-card-description">{event.desc}</p>
-                </div>
-                <div className="user-event-participants-container">
-                    <Row>
-                        <h3 className="user-event-participant-title">Participants:</h3>
-                        <p
-                            className="user-event-participant-list-container"
-                            onClick={() => {
-                                handleShowParticipantsModal();
-                                handleSetEventToShowParticipants(event);
-                            }}
-                        >
-                            {participantsToShow.map((participant) => {
-                                let photoURL = participant.photoURL;
-                                let displayName = participant.displayName;
-                                return (
-                                    <img
-                                        className="user-event-participant-profile-image"
-                                        src={photoURL}
-                                        alt={displayName}
-                                        title={displayName}
-                                        key={participantsToShow.indexOf(participant)}
-                                    />
-                                );
-                            })}
-                            {event.participants.length > 5 && (
-                                <img
-                                    className="user-event-participant-profile-image"
-                                    src={ellipsis}
-                                    title="more"
-                                />
-                            )}
-                        </p>
-                    </Row>
-                </div>
-            </div>
-            <div className="card-footer">
-                {user && event.owner === user.uid && (
-                    <Button
-                        onClick={handleEdit}
-                        variant="warning"
-                        size="lg"
-                        className="event-card-button edit-event-button profile-button"
-                    >
-                        Edit Event
-                    </Button>
-                )}
-
-                {user && event.owner === user.uid && (
-                    <Button
-                        onClick={handleDelete}
-                        variant="danger"
-                        size="lg"
-                        className="event-card-button delete-event-button profile-button"
-                    >
-                        Delete Event
-                    </Button>
-                )}
-
-                {event.participants.includes(user.uid) && event.owner !== user.uid && (
-                    <Button
-                        size="lg"
-                        className="event-card-button leave-event-button profile-button"
-                        onClick={() => {
-                            handleLeave(event);
-                        }}
-                    >
-                        Leave Event
-                    </Button>
-                )}
-            </div>
-        </Card>
-    );
+        {canLeave && (
+          <Button
+            size="lg"
+            className="event-card-button leave-event-button profile-button"
+            onClick={() => onLeave(event)}
+          >
+            Leave Event
+          </Button>
+        )}
+      </div>
+    </Card>
+  );
 };
 
 export default UserEventCard;

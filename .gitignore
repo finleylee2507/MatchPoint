@@ -110,7 +110,16 @@ $RECYCLE.BIN/
 *.lnk
 
 # End of https://www.toptal.com/developers/gitignore/api/react,firebase,visualstudiocode,macos,windows
-package-lock.json
-
 
 .env
+
+# GitHub skills/plugins
+.github/skills/
+.github/hooks/
+# Build output
+dist/
+
+# Planning files
+task_plan.md
+progress.md
+findings.md

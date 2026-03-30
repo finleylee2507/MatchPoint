@@ -1,170 +1,112 @@
-import React, {useEffect, useState} from "react";
+import React, { useMemo } from "react";
 import "./Message.css";
-import {updateReadAndUnreadMessages} from "../../utilities/firebase";
-import {faTrashCan} from "@fortawesome/free-regular-svg-icons";
-import {faCircle} from "@fortawesome/free-solid-svg-icons";
-import {FontAwesomeIcon} from "@fortawesome/react-fontawesome";
-import {parseDateTimeString} from "../../utilities/dateTime";
+import { updateMessageReadStatus } from "../../services";
+import { faTrashCan } from "@fortawesome/free-regular-svg-icons";
+import { faCircle } from "@fortawesome/free-solid-svg-icons";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { parseDateTimeString } from "../../utils";
 
 const Message = ({
-                     message,
-                     allUsers,
-                     user,
-                     showModal,
-                     setCurrentMessageToDisplay,
-                     isRead,
-                     displayDeletedMesasge,
-                 }) => {
-    if (message === undefined || allUsers === undefined || user === undefined) {
-        return "";
+  message,
+  allUsers,
+  user,
+  showModal,
+  setCurrentMessageToDisplay,
+  isRead,
+  displayDeletedMesasge,
+}) => {
+  const dateTimeObject = useMemo(() => {
+    if (!message || message.timeStamp === "undated") {
+      return null;
+    }
+    return parseDateTimeString(message.timeStamp);
+  }, [message]);
+
+  if (!message || !allUsers || !user) {
+    return null;
+  }
+  const handleMessageClick = () => {
+    markAsRead();
+    setCurrentMessageToDisplay(message);
+    showModal();
+  };
+  const markAsRead = () => {
+    if (message.id === "welcome") {
+      return;
     }
 
-    const [dateTimeObject, setDateTimeObject] = useState(null);
+    const hasNoReadMessages = !allUsers[user.uid].readMessages;
 
-    useEffect(() => {
-        if (message !== undefined && message.timeStamp !== "undated") {
-            //don't parse date for welcome message
-            let {month, day, year, hours, minutes, seconds, weekday} =
-                parseDateTimeString(message.timeStamp);
-            setDateTimeObject({
-                month: month,
-                day: day,
-                year: year,
-                hours: hours,
-                minutes: minutes,
-                seconds: seconds,
-                weekday: weekday,
-            });
-        }
-    }, [message]);
-    const handleMessageClick = () => {
-        markAsRead();
-        setCurrentMessageToDisplay(message);
-        showModal();
-    };
-    const markAsRead = () => {
-        if (message.id === "welcome") {
-            return;
-        }
-        let updatedMessageData = {};
+    if (hasNoReadMessages) {
+      const updatedMessageData = {
+        unreadMessages: allUsers[user.uid].unreadMessages.filter((id) => id !== message.id),
+        readMessages: [message.id],
+      };
+      updateMessageReadStatus(updatedMessageData, user.uid);
+    } else if (!allUsers[user.uid].readMessages.includes(message.id)) {
+      const updatedMessageData = {
+        unreadMessages: allUsers[user.uid].unreadMessages.filter((id) => id !== message.id),
+        readMessages: [...allUsers[user.uid].readMessages, message.id],
+      };
+      updateMessageReadStatus(updatedMessageData, user.uid);
+    }
+  };
 
-        if (!allUsers[user.uid].readMessages) {
-            //user has no read messages
-            // Update the list of unread messages
-            let userUnreadMessages = allUsers[user.uid].unreadMessages;
+  const deleteMessage = (e) => {
+    e.stopPropagation();
 
-            userUnreadMessages = userUnreadMessages.filter(
-                (messageId) => messageId !== message.id
-            );
-            updatedMessageData.unreadMessages = userUnreadMessages;
-            updatedMessageData.readMessages = [message.id];
+    const hasNoReadMessages = !allUsers[user.uid].readMessages;
 
-            // Call firebase function to update read and unread messages
-            updateReadAndUnreadMessages(updatedMessageData, user.uid);
-        } else {
-            //user has read messages
+    if (hasNoReadMessages) {
+      const updatedMessageData = {
+        unreadMessages: allUsers[user.uid].unreadMessages.filter((id) => id !== message.id),
+        readMessages: [],
+      };
+      updateMessageReadStatus(updatedMessageData, user.uid);
+      displayDeletedMesasge();
+    } else {
+      const updatedMessageData = {
+        unreadMessages: allUsers[user.uid].unreadMessages.filter((id) => id !== message.id),
+        readMessages: allUsers[user.uid].readMessages.filter((id) => id !== message.id),
+      };
+      updateMessageReadStatus(updatedMessageData, user.uid);
+      displayDeletedMesasge();
+    }
+  };
 
-            if (!allUsers[user.uid].readMessages.includes(message.id)) {
-                //make sure the message is not already in the read message list
+  return (
+    <div
+      className={
+        "message" + (isRead ? " read" : "") + (message.id === "welcome" ? " default" : " custom")
+      }
+      onClick={handleMessageClick}
+    >
+      <div className="message-upper-container">
+        <FontAwesomeIcon icon={faCircle} className={"unread-dot" + (isRead ? " read" : "")} />
 
-                // Update the list of unread messages
-                let userUnreadMessages = allUsers[user.uid].unreadMessages;
+        <h2 className={"message-card-title" + (isRead ? " read" : "")}>{message.title}</h2>
 
-                userUnreadMessages = userUnreadMessages.filter(
-                    (messageId) => messageId !== message.id
-                );
-                updatedMessageData.unreadMessages = userUnreadMessages;
-                updatedMessageData.readMessages = [
-                    ...allUsers[user.uid].readMessages,
-                    message.id,
-                ];
-
-                // Call firebase function to update read and unread messages
-                updateReadAndUnreadMessages(updatedMessageData, user.uid);
-            }
-        }
-    };
-
-    const deleteMessage = (e) => {
-        e.stopPropagation();
-
-        let updatedMessageData = {};
-
-        if (!allUsers[user.uid].readMessages) {
-            //user has no read messages
-            // Update the list of unread messages
-            let userUnreadMessages = allUsers[user.uid].unreadMessages;
-
-            userUnreadMessages = userUnreadMessages.filter(
-                (messageId) => messageId !== message.id
-            );
-            updatedMessageData.unreadMessages = userUnreadMessages;
-            updatedMessageData.readMessages = [];
-
-            // Call firebase function to update read and unread messages
-            updateReadAndUnreadMessages(updatedMessageData, user.uid);
-        } else {
-            //user has read messages
-
-            // Update the list of unread messages
-            let userUnreadMessages = allUsers[user.uid].unreadMessages;
-            let userReadMessages = allUsers[user.uid].readMessages;
-            userUnreadMessages = userUnreadMessages.filter(
-                (messageId) => messageId !== message.id
-            );
-
-            userReadMessages = userReadMessages.filter(
-                (messageId) => messageId !== message.id
-            );
-
-            updatedMessageData.unreadMessages = userUnreadMessages;
-            updatedMessageData.readMessages = userReadMessages;
-            // Call firebase function to update read and unread messages
-            updateReadAndUnreadMessages(updatedMessageData, user.uid);
-            displayDeletedMesasge();
-        }
-    };
-
-    return (
-        <div
-            className={
-                "message" +
-                (isRead ? " read" : "") +
-                (message.id === "welcome" ? " default" : " custom")
-            }
-            onClick={handleMessageClick}
-        >
-            <div className="message-upper-container">
-                <FontAwesomeIcon
-                    icon={faCircle}
-                    className={"unread-dot" + (isRead ? " read" : "")}
-                />
-
-                <h2 className={"message-card-title" + (isRead ? " read" : "")}>
-                    {message.title}
-                </h2>
-
-                <div className="date-and-delete-container">
-                    {dateTimeObject && (
-                        <span className={"date-string" + (isRead ? " read" : "")}>
+        <div className="date-and-delete-container">
+          {dateTimeObject && (
+            <span className={"date-string" + (isRead ? " read" : "")}>
               {dateTimeObject.year != new Date().getFullYear()
-                  ? `${dateTimeObject.month}/${dateTimeObject.day}/${dateTimeObject.year}`
-                  : `${dateTimeObject.weekday} ${dateTimeObject.month}/${dateTimeObject.day}`}
+                ? `${dateTimeObject.month}/${dateTimeObject.day}/${dateTimeObject.year}`
+                : `${dateTimeObject.weekday} ${dateTimeObject.month}/${dateTimeObject.day}`}
             </span>
-                    )}
+          )}
 
-                    {message.id !== "welcome" && (
-                        <FontAwesomeIcon
-                            icon={faTrashCan}
-                            className="delete-message-icon"
-                            size="lg"
-                            onClick={deleteMessage}
-                        />
-                    )}
-                </div>
-            </div>
+          {message.id !== "welcome" && (
+            <FontAwesomeIcon
+              icon={faTrashCan}
+              className="delete-message-icon"
+              size="lg"
+              onClick={deleteMessage}
+            />
+          )}
         </div>
-    );
+      </div>
+    </div>
+  );
 };
 
 export default Message;
